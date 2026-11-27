@@ -489,7 +489,8 @@ class EtVoucherLine(models.Model):
         'account.account',
         string='Account (የሂሳብ መደብ)',
         required=True,
-        domain="[('company_id', '=', company_id), ('deprecated', '=', False)]",
+        domain="[('deprecated', '=', False), ('account_type', '!=', 'off_balance')]",
+        check_company=True,
         help='Destination expense, asset, payable, receivable, or revenue account',
     )
     partner_id = fields.Many2one(

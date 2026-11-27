@@ -13,7 +13,7 @@
             <field name="amount_type">percent</field>
             <field name="amount">15.0</field>
             <field name="country_id" ref="base.et"/>
-            <field name="tax_group_id" ref="l10n_et.tax_group_vat_15"/>
+            <field name="tax_group_id" ref="l10n_et_tax.tax_group_vat_15"/>
         </record>
 
         <!-- Zero-Rated VAT 0% Sales (Export) -->
@@ -24,7 +24,7 @@
             <field name="amount_type">percent</field>
             <field name="amount">0.0</field>
             <field name="country_id" ref="base.et"/>
-            <field name="tax_group_id" ref="l10n_et.tax_group_vat_0"/>
+            <field name="tax_group_id" ref="l10n_et_tax.tax_group_vat_0"/>
         </record>
 
         <!-- VAT Exempt Sales -->
@@ -35,7 +35,7 @@
             <field name="amount_type">percent</field>
             <field name="amount">0.0</field>
             <field name="country_id" ref="base.et"/>
-            <field name="tax_group_id" ref="l10n_et.tax_group_vat_0"/>
+            <field name="tax_group_id" ref="l10n_et_tax.tax_group_vat_0"/>
         </record>
 
         <!-- Turnover Tax 2% Sales (Goods) -->
@@ -74,7 +74,7 @@
             <field name="amount_type">percent</field>
             <field name="amount">15.0</field>
             <field name="country_id" ref="base.et"/>
-            <field name="tax_group_id" ref="l10n_et.tax_group_vat_15"/>
+            <field name="tax_group_id" ref="l10n_et_tax.tax_group_vat_15"/>
         </record>
 
         <!-- Zero-Rated VAT 0% Purchases -->
@@ -85,7 +85,7 @@
             <field name="amount_type">percent</field>
             <field name="amount">0.0</field>
             <field name="country_id" ref="base.et"/>
-            <field name="tax_group_id" ref="l10n_et.tax_group_vat_0"/>
+            <field name="tax_group_id" ref="l10n_et_tax.tax_group_vat_0"/>
         </record>
 
         <!-- VAT Exempt Purchases -->
@@ -96,7 +96,7 @@
             <field name="amount_type">percent</field>
             <field name="amount">0.0</field>
             <field name="country_id" ref="base.et"/>
-            <field name="tax_group_id" ref="l10n_et.tax_group_vat_0"/>
+            <field name="tax_group_id" ref="l10n_et_tax.tax_group_vat_0"/>
         </record>
 
         <!-- Turnover Tax 2% Purchases (Goods) -->
@@ -132,7 +132,7 @@
             <field name="amount">-2.0</field>
             <field name="is_wht_tax">True</field>
             <field name="country_id" ref="base.et"/>
-            <field name="tax_group_id" ref="l10n_et.tax_group_withh_2"/>
+            <field name="tax_group_id" ref="l10n_et_tax.tax_group_withh_2"/>
         </record>
     </data>
 </odoo>

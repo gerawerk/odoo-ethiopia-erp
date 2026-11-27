@@ -120,7 +120,7 @@
         <field name="model">account.move</field>
         <field name="inherit_id" ref="account.view_invoice_tree"/>
         <field name="arch" type="xml">
-            <xpath expr="//field[@name='amount_total_signed']" position="after">
+            <xpath expr="//field[@name='amount_residual_signed']" position="after">
                 <field name="wht_amount" optional="show" string="WHT (2%)"/>
                 <field name="wht_applied" optional="hide" widget="boolean_toggle"/>
             </xpath>
