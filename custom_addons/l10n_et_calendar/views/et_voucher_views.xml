@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Inherit Voucher Form View to show Ethiopian Date -->
+    <record id="view_et_voucher_form_inherit_l10n_et_calendar" model="ir.ui.view">
+        <field name="name">et.voucher.form.inherit.l10n.et.calendar</field>
+        <field name="model">et.voucher</field>
+        <field name="inherit_id" ref="l10n_et_vouchers.view_et_voucher_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="et_date_display" readonly="1" invisible="not et_date_display"
+                       class="fw-bold text-primary"/>
+                <field name="et_fiscal_year" readonly="1" invisible="not et_fiscal_year"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Voucher List View to show Ethiopian Date Column -->
+    <record id="view_et_voucher_tree_inherit_l10n_et_calendar" model="ir.ui.view">
+        <field name="name">et.voucher.list.inherit.l10n.et.calendar</field>
+        <field name="model">et.voucher</field>
+        <field name="inherit_id" ref="l10n_et_vouchers.view_et_voucher_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='date']" position="after">
+                <field name="et_date_display" optional="show" string="EC Date (የኢትዮጵያ ቀን)"/>
+                <field name="et_fiscal_year" optional="hide" string="EFY (የበጀት ዓመት)"/>
+                <field name="et_fiscal_quarter" optional="hide" string="Quarter (ሩብ ዓመት)"/>
+            </xpath>
+        </field>
+    </record>
+
+    <!-- Inherit Voucher Search View for Fiscal Year Grouping -->
+    <record id="view_et_voucher_search_inherit_l10n_et_calendar" model="ir.ui.view">
+        <field name="name">et.voucher.search.inherit.l10n.et.calendar</field>
+        <field name="model">et.voucher</field>
+        <field name="inherit_id" ref="l10n_et_vouchers.view_et_voucher_search"/>
+        <field name="arch" type="xml">
+            <xpath expr="//search" position="inside">
+                <group expand="0" string="Ethiopian Fiscal Periods">
+                    <filter string="Ethiopian Fiscal Year (የበጀት ዓመት)" name="group_by_et_fiscal_year" context="{'group_by': 'et_fiscal_year'}"/>
+                    <filter string="Ethiopian Quarter (ሩብ ዓመት)" name="group_by_et_fiscal_quarter" context="{'group_by': 'et_fiscal_quarter'}"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
