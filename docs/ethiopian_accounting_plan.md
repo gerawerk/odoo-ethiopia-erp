@@ -193,3 +193,50 @@ The voucher report features 4 side-by-side signature blocks showing the authenti
 ### 7.3 Action & UI Integration
 - Report Action: `action_report_et_voucher` (`qweb-pdf`).
 - Header button **`Print Voucher (ሰነድ አትም)`** available on the form and on each list row.
+
+---
+
+## 8. Day 8 Specification: Ethiopian (Ge'ez) 13-Month Calendar Conversion Engine (`l10n_et_calendar`)
+
+### 8.1 Statutory Context & Mechanics
+Statutory Ethiopian tax filings with the Ministry of Revenues (MOR) and local corporate practice follow the **Ethiopian Ge'ez Calendar (የኢትዮጵያ ዘመን አቆጣጠር)**:
+- 12 equal months of 30 days each (360 days).
+- A 13th month, **ጳጉሜን (Pagume)**, consisting of 5 days in standard years and 6 days in Ethiopian leap years.
+- Leap year rule: $(Year \pmod 4 == 3)$, occurring the year before a Gregorian leap year.
+- Ethiopian New Year (*እንቁጣጣሽ / Meskerem 1*) falls on September 11 (or September 12 following a 6-day Pagume).
+
+### 8.2 Technical Implementation (`tools/ethiopian_date.py`)
+- Standard Julian Day Number (JDN) astronomical algorithm for lossless bidirectional conversion:
+  - `gregorian_to_ethiopian(dt) -> (year, month, day)`
+  - `ethiopian_to_gregorian(year, month, day) -> datetime.date`
+- Full bilingual month dictionaries in Amharic and English:
+  - *መስከረም (Meskerem), ጥቅምት (Tikimt), ኅዳር (Hidar), ታኅሣሥ (Tahsas), ጥር (Tir), የካቲት (Yekatit), መጋቢት (Megabit), ሚያዝያ (Miyazya), ግንቦት (Ginbot), ሰኔ (Sene), ሐምሌ (Hamle), ነሐሴ (Nehase), ጳጉሜን (Pagume)*.
+- Out-of-bounds validation raising `ValueError` on invalid months ($>13$) or days ($>30$, or $>5/6$ for Pagume).
+
+---
+
+## 9. Day 9 Specification: Dual Dating & Ethiopian Fiscal Year Periods (`l10n_et_calendar`)
+
+### 9.1 Business Need & Compliance
+Ethiopian companies operate simultaneously in global commerce (Gregorian Calendar / GC) and domestic statutory compliance (Ethiopian Calendar / EC). Dual dating removes ambiguity across accounting documents.
+
+### 9.2 Ethiopian Fiscal Year (Hamle 1 – Sene 30)
+Under Ethiopian Federal Proclamation:
+- The statutory fiscal year runs from **Hamle 1 (Month 11)** to **Sene 30 (Month 10)** of the following year (approx. July 8 to July 7).
+- Quarters:
+  - **Q1**: Hamle, Nehase, Pagume, Meskerem
+  - **Q2**: Tikimt, Hidar, Tahsas
+  - **Q3**: Tir, Yekatit, Megabit
+  - **Q4**: Miyazya, Ginbot, Sene
+- Helper methods: `get_ethiopian_fiscal_year(date)`, `get_ethiopian_fiscal_year_bounds(fiscal_year)`.
+
+### 9.3 Model & UI Integration
+- **`account.move` and `et.voucher` Extensions**:
+  - `et_date_display`: Official Amharic date string (e.g. `ኅዳር 20, 2019 ዓ.ም.`).
+  - `et_year`, `et_month`, `et_day`: Discrete integers for indexing and period reporting.
+  - `et_fiscal_year`: Stored indexed code (e.g. `2019 EFY`).
+  - `et_fiscal_quarter`: Stored selection field (`Q1`, `Q2`, `Q3`, `Q4`).
+- **Views**:
+  - Form views: Highlighted Ethiopian date right beside invoice and voucher dates.
+  - List views: Optional column for Ethiopian Date and Ethiopian Fiscal Year.
+  - Search views: Group by Ethiopian Fiscal Year and Quarter.
