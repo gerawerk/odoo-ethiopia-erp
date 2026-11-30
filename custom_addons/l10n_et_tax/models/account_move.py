@@ -91,11 +91,13 @@ class AccountMove(models.Model):
         string='Applicable Threshold',
         compute='_compute_wht_status',
         currency_field='currency_id',
+        store=True,
         help='Minimum statutory untaxed amount that triggers mandatory 2% Withholding Tax',
     )
     wht_threshold_exceeded = fields.Boolean(
         string='WHT Threshold Exceeded',
         compute='_compute_wht_status',
+        store=True,
         help='True if the bill untaxed amount meets or exceeds the statutory threshold',
     )
     wht_applied = fields.Boolean(
@@ -107,6 +109,7 @@ class AccountMove(models.Model):
     wht_rate = fields.Float(
         string='WHT Rate (%)',
         compute='_compute_wht_status',
+        store=True,
     )
     wht_amount = fields.Monetary(
         string='Withheld Tax (2%)',

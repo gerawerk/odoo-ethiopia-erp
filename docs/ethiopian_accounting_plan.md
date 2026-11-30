@@ -240,3 +240,53 @@ Under Ethiopian Federal Proclamation:
   - Form views: Highlighted Ethiopian date right beside invoice and voucher dates.
   - List views: Optional column for Ethiopian Date and Ethiopian Fiscal Year.
   - Search views: Group by Ethiopian Fiscal Year and Quarter.
+
+---
+
+## 10. Day 10 Specification: Enterprise Simulation & End-to-End Compliance Audit
+
+### 10.1 Objective
+Day 10 executes an end-to-end automated corporate fiscal simulation (`scripts/simulate_ethiopian_enterprise.py`) verifying all statutory and internal audit requirements across Days 1 through 9.
+
+### 10.2 Simulated Enterprise Profile
+- **Company**: Awash Tech & Trading S.C. (አዋሽ ቴክ ኤንድ ትሬዲንግ አ.ማ.)
+- **TIN**: `0045892147` | **VAT**: `ET-VAT-992384`
+- **Registered Address**: Kirkos (ቂርቆስ), Woreda 03, House No 412, Addis Ababa
+- **WHT Officer**: Abebe Bikila (Senior Tax Accountant)
+- **Voucher Approval Limit**: `50,000.00 ETB` (Segregation of Duties Enforced)
+
+### 10.3 Executed Transaction Cycle & Audit Results
+
+| Step | Transaction | Reference | Amount (ETB) | Ethiopian Compliance Verifications | Audit Status |
+| :---: | :--- | :--- | :---: | :--- | :---: |
+| **1** | **Vendor Bill with 2% WHT** | `BILL/2026/11/0001` | 67,800.00 | • 2% WHT (1,200 ETB) deducted automatically on 60,000 ETB untaxed.<br>• Official MOR Certificate `WHT/2026/00004` issued.<br>• Amharic words: *"አንድ ሺህ ሁለት መቶ ብር ብቻ"*.<br>• Dual date: `ኅዳር 21, 2019 ዓ.ም.` (`2019 EFY`). | **PASSED (Balanced)** |
+| **2** | **Bank Payment Voucher (BPV)** | `BPV/2026/00002` | 67,800.00 | • Exceeds 50,000 ETB limit $\rightarrow$ Enforced Checker & Approver.<br>• Bank Cheque `CBE-CHQ-990145` on CBE account.<br>• 4-Stage Segregation of Duties logged (*Draft $\rightarrow$ Checked $\rightarrow$ Approved $\rightarrow$ Paid*).<br>• GL Move `BNK1/2026/00002` created and balanced. | **PASSED (Balanced)** |
+| **3** | **Customer Invoice (15% VAT & FCR)** | `INV/2026/00002` | 115,000.00 | • 15% VAT (15,000 ETB) applied on 100,000 ETB sale.<br>• Fiscal Cash Register (FCR) MRC `ET-MOR-FCR-9821`, FS `0005432`, EJ `0034`.<br>• Dual date: `ኅዳር 21, 2019 ዓ.ም.` (`2019 EFY`). | **PASSED (Balanced)** |
+| **4** | **Customer Credit Note (MOR Art. 24)** | `RINV/2026/00001` | 11,500.00 | • Legal reason: *Goods Returned (የተመለሱ እቃዎች)*.<br>• Original tax invoice linked to `INV/2026/00002`. | **PASSED (Balanced)** |
+| **5** | **Cash Receipt Voucher (CRV)** | `CRV/2026/00003` | 40,000.00 | • Cash collection deposited into main cashier.<br>• 4-Stage approval completed.<br>• GL Move `CSH1/2026/00001` balanced. | **PASSED (Balanced)** |
+| **6** | **Petty Cash Voucher (PCV)** | `PCV/2026/00002` | 2,500.00 | • Office refreshments and postage.<br>• GL Move `CSH1/2026/00002` balanced. | **PASSED (Balanced)** |
+
+### 10.4 General Ledger Audit Summary
+
+```
+Document Name        | Type         |    Total Debit |   Total Credit | Balanced
+---------------------------------------------------------------------------
+BILL/2026/11/0001    | in_invoice   |      69,000.00 |      69,000.00 | ✓ YES
+BNK1/2026/00002      | entry        |      67,800.00 |      67,800.00 | ✓ YES
+INV/2026/00002       | out_invoice  |     115,000.00 |     115,000.00 | ✓ YES
+RINV/2026/00001      | out_refund   |      11,500.00 |      11,500.00 | ✓ YES
+CSH1/2026/00001      | entry        |      40,000.00 |      40,000.00 | ✓ YES
+CSH1/2026/00002      | entry        |       2,500.00 |       2,500.00 | ✓ YES
+---------------------------------------------------------------------------
+Total Ledger Balance : 100% Equal Double-Entry Balancing Verified
+```
+
+---
+
+## 11. Final 10-Day Deliverable Summary
+
+All 10 Days of the Ethiopian Accounting Localization for Odoo 18.0 Community are 100% completed, tested, and verified:
+- **`l10n_et_tax` (Days 1–4)**: Invariant 10-digit TIN validation, VAT/TOT tax rates, automated 2% WHT, sequential numbering, official MOR Withholding Tax Certificate QWeb PDF, Amharic amount-in-words, and MOR Article 24 credit note reasons.
+- **`l10n_et_vouchers` (Days 5–7)**: CPV, CRV, BPV, PCV voucher models, 4-stage Segregation of Duties approval workflow, 4 security groups, double-entry General Ledger posting, and official bilingual voucher report with 4 signature blocks.
+- **`l10n_et_calendar` (Days 8–9)**: Pure Python 13-month Ge'ez Calendar conversion engine, Pagume 5/6 leap year mechanics, GC/EC dual dating, and Ethiopian Fiscal Year (Hamle 1 – Sene 30) periods.
+- **Enterprise Simulation & Audit (Day 10)**: Automated end-to-end verification script with 100% double-entry ledger balance and realistic Ethiopian business master and transactional data in the database.
