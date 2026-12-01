@@ -35,14 +35,14 @@ class MorTaxDeclarationWizard(models.TransientModel):
     csv_file = fields.Binary(string='CSV Export', readonly=True)
     csv_filename = fields.Char(string='Filename', readonly=True)
 
-    def action_export_csv(self):
+    def _get_moves(self):
         self.ensure_one()
         move_types = (
             ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')
             if self.report_type == 'vat'
             else ('in_invoice', 'in_refund')
         )
-        moves = self.env['account.move'].search(
+        return self.env['account.move'].search(
             [
                 ('company_id', '=', self.company_id.id),
                 ('state', '=', 'posted'),
@@ -52,6 +52,16 @@ class MorTaxDeclarationWizard(models.TransientModel):
             ],
             order='invoice_date asc, id asc',
         )
+
+    def action_print_pdf(self):
+        self.ensure_one()
+        return self.env.ref(
+            'l10n_et_reports.action_report_mor_tax_declaration'
+        ).report_action(self)
+
+    def action_export_csv(self):
+        self.ensure_one()
+        moves = self._get_moves()
 
         output = io.StringIO()
         writer = csv.writer(output)
