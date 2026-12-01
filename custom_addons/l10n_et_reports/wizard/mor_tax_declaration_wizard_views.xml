@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mor_tax_declaration_wizard_form" model="ir.ui.view">
+        <field name="name">l10n_et.mor.tax.declaration.wizard.form</field>
+        <field name="model">l10n_et.mor.tax.declaration.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Monthly MOR Tax Declaration">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="report_type"/>
+                        <field name="ethiopian_period" placeholder="e.g. Hidar 2019 EC"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <group invisible="not csv_file">
+                    <field name="csv_filename" invisible="1"/>
+                    <field name="csv_file" filename="csv_filename" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_export_csv" string="Export CSV" type="object" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_mor_tax_declaration_wizard" model="ir.actions.act_window">
+        <field name="name">MOR Monthly Tax Declarations</field>
+        <field name="res_model">l10n_et.mor.tax.declaration.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_mor_tax_declaration_wizard"
+        name="MOR Monthly Declarations (VAT / WHT)"
+        parent="account.menu_finance_reports"
+        action="action_mor_tax_declaration_wizard"
+        sequence="95"
+    />
+</odoo>

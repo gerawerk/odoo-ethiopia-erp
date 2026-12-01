@@ -1,0 +1,91 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+import base64
+import csv
+import io
+
+from odoo import fields, models
+
+
+class MorTaxDeclarationWizard(models.TransientModel):
+    _name = 'l10n_et.mor.tax.declaration.wizard'
+    _description = 'Monthly MOR VAT & WHT Tax Declaration Wizard'
+
+    company_id = fields.Many2one(
+        'res.company',
+        string='Company',
+        required=True,
+        default=lambda self: self.env.company,
+    )
+    report_type = fields.Selection(
+        [
+            ('vat', 'Monthly VAT Return (Output vs. Input VAT)'),
+            ('wht', 'Monthly WHT Remittance Schedule'),
+        ],
+        string='Declaration Type',
+        required=True,
+        default='vat',
+    )
+    date_from = fields.Date(string='Start Date (GC)', required=True)
+    date_to = fields.Date(string='End Date (GC)', required=True)
+    ethiopian_period = fields.Char(
+        string='Ethiopian Period (EC)',
+        help='Ethiopian Month & Year label for the declaration header (e.g. Hidar 2019 EC).',
+    )
+    csv_file = fields.Binary(string='CSV Export', readonly=True)
+    csv_filename = fields.Char(string='Filename', readonly=True)
+
+    def action_export_csv(self):
+        self.ensure_one()
+        move_types = (
+            ('out_invoice', 'out_refund', 'in_invoice', 'in_refund')
+            if self.report_type == 'vat'
+            else ('in_invoice', 'in_refund')
+        )
+        moves = self.env['account.move'].search(
+            [
+                ('company_id', '=', self.company_id.id),
+                ('state', '=', 'posted'),
+                ('move_type', 'in', move_types),
+                ('invoice_date', '>=', self.date_from),
+                ('invoice_date', '<=', self.date_to),
+            ],
+            order='invoice_date asc, id asc',
+        )
+
+        output = io.StringIO()
+        writer = csv.writer(output)
+        writer.writerow([
+            'Reference',
+            'Date (GC)',
+            'Partner',
+            'TIN',
+            'Move Type',
+            'Untaxed Amount',
+            'Tax Amount',
+            'Total',
+        ])
+        for move in moves:
+            writer.writerow([
+                move.name or '',
+                str(move.invoice_date or ''),
+                move.partner_id.name or '',
+                move.partner_id.vat or '',
+                move.move_type,
+                f'{move.amount_untaxed:.2f}',
+                f'{move.amount_tax:.2f}',
+                f'{move.amount_total:.2f}',
+            ])
+
+        filename = f'mor_{self.report_type}_{self.date_from}_{self.date_to}.csv'
+        self.write({
+            'csv_file': base64.b64encode(output.getvalue().encode('utf-8')),
+            'csv_filename': filename,
+        })
+        return {
+            'type': 'ir.actions.act_window',
+            'res_model': self._name,
+            'res_id': self.id,
+            'view_mode': 'form',
+            'target': 'new',
+        }
