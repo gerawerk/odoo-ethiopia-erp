@@ -39,6 +39,7 @@ Features:
         'report/report_voucher.xml',
         'views/et_voucher_views.xml',
         'views/et_voucher_menus.xml',
+        'views/account_move_views.xml',
         'views/res_config_settings_views.xml',
     ],
     'installable': True,

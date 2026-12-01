@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_move_form_inherit_l10n_et_vouchers" model="ir.ui.view">
+        <field name="name">account.move.form.inherit.l10n.et.vouchers</field>
+        <field name="model">account.move</field>
+        <field name="inherit_id" ref="account.view_move_form"/>
+        <field name="arch" type="xml">
+            <!-- Header button to create a BPV/CRV directly from a posted Bill or Invoice -->
+            <xpath expr="//header" position="inside">
+                <button name="action_create_et_voucher"
+                        string="Create ET Voucher"
+                        type="object"
+                        class="btn-secondary"
+                        icon="fa-file-text-o"
+                        invisible="state != 'posted' or move_type not in ('in_invoice', 'out_invoice') or payment_state not in ('not_paid', 'partial')"/>
+            </xpath>
+
+            <!-- Smart button showing linked Ethiopian Vouchers -->
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_et_vouchers"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-money"
+                        invisible="et_voucher_count == 0">
+                    <field name="et_voucher_count" widget="statinfo" string="ET Vouchers"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

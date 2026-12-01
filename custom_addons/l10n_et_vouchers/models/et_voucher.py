@@ -402,8 +402,29 @@ class EtVoucher(models.Model):
             voucher.paid_date = fields.Datetime.now()
             voucher.state = 'paid'
 
+            # 4b. Auto-reconcile any linked Vendor Bills / Customer Invoices
+            reconciled_invoices = []
+            for line in voucher.line_ids.filtered(lambda l: l.invoice_id):
+                inv = line.invoice_id
+                target_partner = line.partner_id or voucher.partner_id or inv.partner_id
+                voucher_aml = move.line_ids.filtered(
+                    lambda aml: aml.account_id == line.account_id
+                    and not aml.reconciled
+                    and (not target_partner or aml.partner_id == target_partner)
+                )[:1]
+                invoice_aml = inv.line_ids.filtered(
+                    lambda aml: aml.account_id == line.account_id and not aml.reconciled
+                )
+                if voucher_aml and invoice_aml:
+                    (voucher_aml + invoice_aml).reconcile()
+                    reconciled_invoices.append(inv.name)
+
             # 5. Log audit trail to chatter
             type_label = dict(self._fields['voucher_type'].selection).get(voucher.voucher_type)
+            reconcile_info = (
+                f"<br/>• Reconciled Documents: <b>{', '.join(reconciled_invoices)}</b>"
+                if reconciled_invoices else ""
+            )
             voucher.message_post(body=_(
                 "<b>Ethiopian Financial Voucher Disbursed &amp; Paid (የተከፈለ):</b><br/>"
                 "• Type: %(type)s<br/>"
@@ -411,7 +432,7 @@ class EtVoucher(models.Model):
                 "• Total Amount: <b>%(amt)s %(curr)s</b><br/>"
                 "• Disbursed By: %(user)s<br/>"
                 "• In Words: <i>%(words_am)s</i><br/>"
-                "• Journal Entry: %(move)s",
+                "• Journal Entry: %(move)s%(rec)s",
                 type=type_label,
                 num=voucher.name,
                 amt=f"{voucher.amount_total:,.2f}",
@@ -419,6 +440,7 @@ class EtVoucher(models.Model):
                 curr=voucher.currency_id.symbol or voucher.currency_id.name or 'ETB',
                 words_am=voucher.amount_in_words_am,
                 move=move.name,
+                rec=reconcile_info,
             ))
 
     def action_post(self):
@@ -443,9 +465,11 @@ class EtVoucher(models.Model):
             ))
 
     def action_cancel(self):
-        """Cancels voucher and reverses/unposts associated journal entry."""
+        """Cancels voucher, unreconciles any linked invoices, and unposts/cancels journal entry."""
         for voucher in self:
             if voucher.move_id and voucher.move_id.state == 'posted':
+                voucher.move_id.line_ids.remove_move_reconcile()
+                voucher.move_id.button_draft()
                 voucher.move_id.button_cancel()
             voucher.state = 'cancelled'
             voucher.message_post(body=_("Voucher has been cancelled by %s.", self.env.user.name))
@@ -485,6 +509,12 @@ class EtVoucherLine(models.Model):
         ondelete='cascade',
         required=True,
     )
+    invoice_id = fields.Many2one(
+        'account.move',
+        string='Invoice / Bill (ደረሰኝ)',
+        domain="[('state', '=', 'posted'), ('payment_state', 'in', ('not_paid', 'partial')), ('move_type', 'in', ('in_invoice', 'out_invoice', 'in_refund', 'out_refund'))]",
+        help='Optional Vendor Bill or Customer Invoice settled by this voucher line. Automatically reconciles upon disbursement.',
+    )
     account_id = fields.Many2one(
         'account.account',
         string='Account (የሂሳብ መደብ)',
@@ -520,3 +550,29 @@ class EtVoucherLine(models.Model):
         store=True,
         readonly=True,
     )
+
+    @api.onchange('invoice_id')
+    def _onchange_invoice_id(self):
+        """Auto-fill partner, payable/receivable account, description, and residual amount from linked invoice/bill."""
+        for line in self:
+            inv = line.invoice_id
+            if not inv:
+                continue
+            target_aml = inv.line_ids.filtered(
+                lambda aml: aml.account_id.account_type in ('asset_receivable', 'liability_payable')
+                and not aml.reconciled
+            )[:1]
+            if target_aml:
+                line.account_id = target_aml.account_id
+            elif inv.move_type in ('in_invoice', 'in_refund') and inv.partner_id.property_account_payable_id:
+                line.account_id = inv.partner_id.property_account_payable_id
+            elif inv.move_type in ('out_invoice', 'out_refund') and inv.partner_id.property_account_receivable_id:
+                line.account_id = inv.partner_id.property_account_receivable_id
+
+            if inv.partner_id:
+                line.partner_id = inv.partner_id
+                if line.voucher_id and not line.voucher_id.partner_id:
+                    line.voucher_id.partner_id = inv.partner_id
+
+            line.name = _("Settlement of %s") % inv.name
+            line.amount = abs(inv.amount_residual)

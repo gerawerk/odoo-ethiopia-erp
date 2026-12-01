@@ -81,6 +81,7 @@
                         <page string="Voucher Lines (የክፍያ ዝርዝር)" name="voucher_lines">
                             <field name="line_ids" readonly="state != 'draft'">
                                 <list editable="bottom">
+                                    <field name="invoice_id" optional="show"/>
                                     <field name="account_id"/>
                                     <field name="name" placeholder="Particulars / Description"/>
                                     <field name="partner_id" optional="show"/>
