@@ -21,7 +21,8 @@
                     <field name="csv_file" filename="csv_filename" readonly="1"/>
                 </group>
                 <footer>
-                    <button name="action_export_csv" string="Export CSV" type="object" class="btn-primary"/>
+                    <button name="action_print_pdf" string="Print PDF" type="object" class="btn-primary"/>
+                    <button name="action_export_csv" string="Export CSV" type="object" class="btn-secondary"/>
                     <button string="Close" class="btn-secondary" special="cancel"/>
                 </footer>
             </form>
