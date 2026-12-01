@@ -1,0 +1,40 @@
+name: Odoo Addons CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile Python modules
+        run: python -m compileall -q custom_addons
+
+      - name: Validate XML files
+        run: |
+          python -c "
+          import pathlib, sys, xml.etree.ElementTree as ET
+          xml_files = sorted(pathlib.Path('custom_addons').rglob('*.xml'))
+          for f in xml_files:
+              ET.parse(f)
+          print(f'Validated {len(xml_files)} XML files.')
+          "
+
+      - name: Lint with ruff (syntax & undefined names)
+        run: |
+          pip install --quiet ruff
+          ruff check custom_addons --select E9,F63,F7,F82
