@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_employee_form_et_payroll" model="ir.ui.view">
+        <field name="name">hr.employee.form.et.payroll</field>
+        <field name="model">hr.employee</field>
+        <field name="inherit_id" ref="hr.view_employee_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='hr_settings']//group" position="inside">
+                <group string="Ethiopian Payroll &amp; Statutory IDs" groups="hr.group_hr_user">
+                    <field name="et_tin"/>
+                    <field name="et_pension_number"/>
+                    <field name="et_cost_sharing_active"/>
+                </group>
+            </xpath>
+        </field>
+    </record>
+</odoo>
