@@ -225,3 +225,7 @@ class EtPayslip(models.Model):
 
     def action_reset_draft(self):
         self.write({'state': 'draft'})
+
+    def action_print_payslip(self):
+        self.ensure_one()
+        return self.env.ref('l10n_et_hr_payroll.action_report_et_payslip').report_action(self)
