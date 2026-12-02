@@ -12,8 +12,9 @@ This repository houses a modular suite of Ethiopian business modules complying w
 | :--- | :--- | :--- | :---: |
 | **`l10n_et_tax`** | Ethiopian Tax & TIN Foundation | 10-digit TIN validation, 15% VAT, 2%/10% TOT, automated 2% WHT deduction & official MOR WHT certificate. | 🚀 Active |
 | **`l10n_et_vouchers`** | Ethiopian Financial Vouchers | Cash Payment (CPV), Cash Receipt (CRV), Bank Payment (BPV), Petty Cash (PCV), 4-stage approval workflow & Amharic amount-in-words. | 🚀 Active |
-| **`l10n_et_calendar`** | Ethiopian (Ge'ez) Calendar | 13-month calendar engine, Hamle 1 – Sene 30 fiscal year, and dual-date (GC + EC) display on invoices and vouchers. | 📋 Planned |
-| **`l10n_et_payroll`** | Ethiopian Payroll & PIT | Employment Income Tax progressive brackets (0% - 35%), 7% employee + 11% employer pension (18% total), and POPSA reporting. | 📋 Planned |
+| **`l10n_et_calendar`** | Ethiopian (Ge'ez) Calendar | 13-month calendar engine, Hamle 1 – Sene 30 fiscal year, and dual-date (GC + EC) display on invoices and vouchers. | 🚀 Active |
+| **`l10n_et_reports`** | Ethiopian Statutory & MOR Reports | Monthly MOR VAT Return & WHT Remittance Schedule wizard with CSV export and QWeb PDF report. | 🚀 Active |
+| **`l10n_et_hr_payroll`** | Ethiopian Payroll & PIT | Employment Income Tax progressive brackets (0% - 35%), 7% employee + 11% employer pension (18% total), overtime, and payslips. | 🚧 In Progress |
 | **`l10n_et_inventory`** | Ethiopian Store Documents | Goods Receiving Note (GRN), Store Issue Voucher (SIV), Store Return Voucher (SRV), and bin card controls. | 📋 Planned |
 
 ---
@@ -48,10 +49,13 @@ Access the system at **`http://localhost:8069`**.
 │   ├── l10n_et_tax/          # Tax, TIN validation & Withholding Tax
 │   ├── l10n_et_vouchers/     # Financial Vouchers (CPV, CRV, BPV, PCV)
 │   ├── l10n_et_calendar/     # 13-Month Ethiopian Ge'ez Calendar
-│   ├── l10n_et_payroll/      # Payroll, PIT (0-35%) & 18% Pension
+│   ├── l10n_et_reports/      # Monthly MOR VAT & WHT Reports (CSV & PDF)
+│   ├── l10n_et_hr_payroll/   # Payroll, PIT (0-35%) & 18% Pension
 │   └── l10n_et_inventory/    # Store Issue & Goods Receiving (SIV / GRN)
 ├── docs/
-│   └── ethiopian_accounting_plan.md # 10-day implementation roadmap
+│   ├── ethiopian_accounting_plan.md        # Phase 1 roadmap
+│   ├── ethiopian_accounting_phase2_plan.md # Phase 2 statutory reporting roadmap
+│   └── ethiopian_payroll_plan.md           # Ethiopian Payroll roadmap
 ├── docker-compose.yml        # PostgreSQL 16 container setup
 ├── odoo.conf                 # Odoo server configuration
 ├── run.sh                    # Startup runner script (symlinked to ./run)
