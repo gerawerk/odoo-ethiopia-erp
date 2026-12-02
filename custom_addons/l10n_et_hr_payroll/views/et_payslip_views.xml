@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_payslip_list" model="ir.ui.view">
+        <field name="name">et.payslip.list</field>
+        <field name="model">et.payslip</field>
+        <field name="arch" type="xml">
+            <list string="Ethiopian Payslips">
+                <field name="name"/>
+                <field name="employee_id"/>
+                <field name="date_from"/>
+                <field name="date_to"/>
+                <field name="gross_pay"/>
+                <field name="income_tax"/>
+                <field name="pension_employee"/>
+                <field name="net_pay"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_payslip_form" model="ir.ui.view">
+        <field name="name">et.payslip.form</field>
+        <field name="model">et.payslip</field>
+        <field name="arch" type="xml">
+            <form string="Ethiopian Payslip">
+                <header>
+                    <button name="action_compute" string="Compute Sheet" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_confirm" string="Confirm" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_paid" string="Mark Paid" type="object" class="btn-primary" invisible="state != 'confirmed'"/>
+                    <button name="action_reset_draft" string="Reset to Draft" type="object" invisible="state == 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="employee_id" readonly="state != 'draft'"/>
+                            <field name="contract_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date_from" readonly="state != 'draft'"/>
+                            <field name="date_to" readonly="state != 'draft'"/>
+                            <field name="ethiopian_period" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Earnings &amp; Overtime">
+                            <group>
+                                <group string="Salary &amp; Allowances">
+                                    <field name="basic_wage" readonly="state != 'draft'"/>
+                                    <field name="transport_allowance" readonly="state != 'draft'"/>
+                                    <field name="transport_exempt" readonly="state != 'draft'"/>
+                                    <field name="housing_allowance" readonly="state != 'draft'"/>
+                                    <field name="position_allowance" readonly="state != 'draft'"/>
+                                </group>
+                                <group string="Overtime">
+                                    <field name="monthly_standard_hours" readonly="state != 'draft'"/>
+                                    <field name="ot_hours_150" readonly="state != 'draft'"/>
+                                    <field name="ot_hours_175" readonly="state != 'draft'"/>
+                                    <field name="ot_hours_200" readonly="state != 'draft'"/>
+                                    <field name="ot_hours_250" readonly="state != 'draft'"/>
+                                    <field name="overtime_pay"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Tax, Pension &amp; Net Pay">
+                            <group>
+                                <group string="Summary">
+                                    <field name="gross_pay"/>
+                                    <field name="taxable_income"/>
+                                    <field name="net_pay"/>
+                                </group>
+                                <group string="Statutory &amp; Other Deductions">
+                                    <field name="income_tax"/>
+                                    <field name="pension_employee"/>
+                                    <field name="pension_employer"/>
+                                    <field name="cost_sharing"/>
+                                    <field name="other_deductions" readonly="state != 'draft'"/>
+                                    <field name="total_deductions"/>
+                                </group>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_et_payslip_run_list" model="ir.ui.view">
+        <field name="name">et.payslip.run.list</field>
+        <field name="model">et.payslip.run</field>
+        <field name="arch" type="xml">
+            <list string="Payroll Batches">
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="ethiopian_period"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_payslip_run_form" model="ir.ui.view">
+        <field name="name">et.payslip.run.form</field>
+        <field name="model">et.payslip.run</field>
+        <field name="arch" type="xml">
+            <form string="Payroll Batch">
+                <header>
+                    <button name="action_generate_payslips" string="Generate Payslips" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_confirm_all" string="Confirm All" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="ethiopian_period"/>
+                        </group>
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+                    <field name="payslip_ids"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_payslip" model="ir.actions.act_window">
+        <field name="name">Employee Payslips</field>
+        <field name="res_model">et.payslip</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_et_payslip_run" model="ir.actions.act_window">
+        <field name="name">Payroll Batches</field>
+        <field name="res_model">et.payslip.run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_payroll_root" name="ET Payroll" sequence="85"/>
+    <menuitem id="menu_et_payslip" name="Payslips" parent="menu_et_payroll_root" action="action_et_payslip" sequence="10"/>
+    <menuitem id="menu_et_payslip_run" name="Payroll Batches" parent="menu_et_payroll_root" action="action_et_payslip_run" sequence="20"/>
+</odoo>
