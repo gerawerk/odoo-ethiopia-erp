@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_et_payslip" model="ir.actions.report">
+        <field name="name">Ethiopian Payslip</field>
+        <field name="model">et.payslip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_hr_payroll.report_et_payslip</field>
+        <field name="report_file">l10n_et_hr_payroll.report_et_payslip</field>
+        <field name="binding_model_id" ref="model_et_payslip"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_payslip">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Employee Payslip — <span t-field="doc.name"/></h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Employee:</strong> <span t-field="doc.employee_id.name"/><br/>
+                                <strong>TIN:</strong> <span t-field="doc.employee_id.et_tin"/><br/>
+                                <strong>Pension ID:</strong> <span t-field="doc.employee_id.et_pension_number"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Period (GC):</strong> <span t-field="doc.date_from"/> to <span t-field="doc.date_to"/><br/>
+                                <t t-if="doc.ethiopian_period">
+                                    <strong>Period (EC):</strong> <span t-field="doc.ethiopian_period"/><br/>
+                                </t>
+                                <strong>Status:</strong> <span t-field="doc.state"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Earnings</th>
+                                    <th class="text-end">Amount (ETB)</th>
+                                    <th>Deductions</th>
+                                    <th class="text-end">Amount (ETB)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>Basic Salary</td>
+                                    <td class="text-end"><span t-field="doc.basic_wage"/></td>
+                                    <td>Income Tax (PAYE)</td>
+                                    <td class="text-end"><span t-field="doc.income_tax"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Transport Allowance</td>
+                                    <td class="text-end"><span t-field="doc.transport_allowance"/></td>
+                                    <td>Employee Pension (7%)</td>
+                                    <td class="text-end"><span t-field="doc.pension_employee"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Housing Allowance</td>
+                                    <td class="text-end"><span t-field="doc.housing_allowance"/></td>
+                                    <td>Cost Sharing (10%)</td>
+                                    <td class="text-end"><span t-field="doc.cost_sharing"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Position Allowance</td>
+                                    <td class="text-end"><span t-field="doc.position_allowance"/></td>
+                                    <td>Other Deductions</td>
+                                    <td class="text-end"><span t-field="doc.other_deductions"/></td>
+                                </tr>
+                                <tr>
+                                    <td>Overtime Pay</td>
+                                    <td class="text-end"><span t-field="doc.overtime_pay"/></td>
+                                    <td>Employer Pension (11% Info)</td>
+                                    <td class="text-end"><span t-field="doc.pension_employer"/></td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td>Gross Pay</td>
+                                    <td class="text-end"><span t-field="doc.gross_pay"/></td>
+                                    <td>Total Deductions</td>
+                                    <td class="text-end"><span t-field="doc.total_deductions"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="text-end mt-3">
+                            Net Pay: <span t-field="doc.net_pay"/>
+                        </h4>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

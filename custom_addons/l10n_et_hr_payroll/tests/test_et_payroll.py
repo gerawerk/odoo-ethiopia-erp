@@ -1,0 +1,59 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from datetime import date
+
+from odoo.tests.common import TransactionCase
+
+from ..models.et_payslip import compute_ethiopian_paye
+
+
+class TestEthiopianPayroll(TransactionCase):
+    def test_paye_all_seven_brackets(self):
+        self.assertEqual(compute_ethiopian_paye(0.0), 0.0)
+        self.assertEqual(compute_ethiopian_paye(600.0), 0.0)
+        self.assertEqual(compute_ethiopian_paye(1000.0), 40.0)
+        self.assertEqual(compute_ethiopian_paye(2500.0), 232.5)
+        self.assertEqual(compute_ethiopian_paye(4000.0), 497.5)
+        self.assertEqual(compute_ethiopian_paye(6000.0), 935.0)
+        self.assertEqual(compute_ethiopian_paye(9000.0), 1745.0)
+        self.assertEqual(compute_ethiopian_paye(20000.0), 5500.0)
+
+    def test_payslip_computation_pension_overtime_and_cost_sharing(self):
+        employee = self.env['hr.employee'].create({
+            'name': 'Abebe Bikila',
+            'et_tin': '1234567890',
+            'et_cost_sharing_active': True,
+        })
+        contract = self.env['hr.contract'].create({
+            'name': 'Abebe Contract',
+            'employee_id': employee.id,
+            'wage': 16000.0,
+            'et_transport_allowance': 1000.0,
+            'et_transport_exempt_limit': 600.0,
+            'et_housing_allowance': 2000.0,
+            'et_position_allowance': 0.0,
+            'et_pension_applicable': True,
+            'state': 'open',
+            'date_start': date(2026, 1, 1),
+        })
+        slip = self.env['et.payslip'].create({
+            'name': 'SLIP/2026/11/001',
+            'employee_id': employee.id,
+            'contract_id': contract.id,
+            'date_from': date(2026, 11, 1),
+            'date_to': date(2026, 11, 30),
+            'ot_hours_150': 10.0,  # 16000 / 160 * 10 * 1.5 = 1500
+        })
+        slip.action_compute()
+
+        self.assertAlmostEqual(slip.overtime_pay, 1500.0)
+        self.assertAlmostEqual(slip.gross_pay, 20500.0)
+        self.assertAlmostEqual(slip.taxable_income, 19900.0)
+        self.assertAlmostEqual(slip.income_tax, 5465.0)  # 19900 * 0.35 - 1500
+        self.assertAlmostEqual(slip.pension_employee, 1120.0)  # 16000 * 0.07
+        self.assertAlmostEqual(slip.pension_employer, 1760.0)  # 16000 * 0.11
+        self.assertAlmostEqual(slip.cost_sharing, 1600.0)  # 16000 * 0.10
+        self.assertAlmostEqual(slip.net_pay, 20500.0 - (5465.0 + 1120.0 + 1600.0))
+
+        pdf_action = slip.action_print_payslip()
+        self.assertEqual(pdf_action['report_name'], 'l10n_et_hr_payroll.report_et_payslip')
