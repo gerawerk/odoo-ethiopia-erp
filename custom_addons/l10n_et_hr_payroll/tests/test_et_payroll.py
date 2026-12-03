@@ -57,3 +57,64 @@ class TestEthiopianPayroll(TransactionCase):
 
         pdf_action = slip.action_print_payslip()
         self.assertEqual(pdf_action['report_name'], 'l10n_et_hr_payroll.report_et_payslip')
+
+    def test_payslip_confirm_creates_balanced_journal_entry(self):
+        company = self.env.company
+        journal = self.env['account.journal'].search([
+            ('company_id', '=', company.id),
+            ('type', '=', 'general'),
+        ], limit=1)
+        expense_acc = self.env['account.account'].create({
+            'name': 'Salary Expense Test',
+            'code': '6100ET',
+            'account_type': 'expense',
+        })
+        paye_acc = self.env['account.account'].create({
+            'name': 'PAYE Payable Test',
+            'code': '2110ET',
+            'account_type': 'liability_current',
+        })
+        pension_acc = self.env['account.account'].create({
+            'name': 'Pension Payable Test',
+            'code': '2120ET',
+            'account_type': 'liability_current',
+        })
+        net_acc = self.env['account.account'].create({
+            'name': 'Net Salaries Payable Test',
+            'code': '2130ET',
+            'account_type': 'liability_current',
+        })
+        company.write({
+            'et_payroll_journal_id': journal.id,
+            'et_payroll_expense_account_id': expense_acc.id,
+            'et_payroll_paye_account_id': paye_acc.id,
+            'et_payroll_pension_account_id': pension_acc.id,
+            'et_payroll_net_payable_account_id': net_acc.id,
+        })
+
+        employee = self.env['hr.employee'].create({'name': 'Tirunesh Dibaba'})
+        contract = self.env['hr.contract'].create({
+            'name': 'Tirunesh Contract',
+            'employee_id': employee.id,
+            'wage': 10000.0,
+            'et_pension_applicable': True,
+            'state': 'open',
+            'date_start': date(2026, 1, 1),
+        })
+        slip = self.env['et.payslip'].create({
+            'name': 'SLIP/2026/11/002',
+            'employee_id': employee.id,
+            'contract_id': contract.id,
+            'date_from': date(2026, 11, 1),
+            'date_to': date(2026, 11, 30),
+        })
+        slip.action_compute()
+        slip.action_confirm()
+
+        self.assertEqual(slip.state, 'confirmed')
+        self.assertTrue(slip.move_id)
+        self.assertEqual(slip.move_id.state, 'posted')
+        total_debit = sum(slip.move_id.line_ids.mapped('debit'))
+        total_credit = sum(slip.move_id.line_ids.mapped('credit'))
+        self.assertAlmostEqual(total_debit, total_credit)
+        self.assertAlmostEqual(total_debit, 11100.0)  # 10000 gross + 1100 employer pension

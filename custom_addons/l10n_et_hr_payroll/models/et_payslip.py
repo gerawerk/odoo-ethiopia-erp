@@ -104,6 +104,7 @@ class EtPayslip(models.Model):
     date_from = fields.Date(string='Date From', required=True)
     date_to = fields.Date(string='Date To', required=True)
     ethiopian_period = fields.Char(string='Ethiopian Period (EC)')
+    move_id = fields.Many2one('account.move', string='Journal Entry', readonly=True, copy=False)
     state = fields.Selection(
         [('draft', 'Draft'), ('confirmed', 'Confirmed'), ('paid', 'Paid')],
         string='Status',
@@ -211,10 +212,76 @@ class EtPayslip(models.Model):
         self._compute_from_contract()
         self._compute_totals()
 
+    def _prepare_payroll_move_vals(self):
+        self.ensure_one()
+        company = self.company_id
+        required_accounts = (
+            company.et_payroll_journal_id,
+            company.et_payroll_expense_account_id,
+            company.et_payroll_paye_account_id,
+            company.et_payroll_pension_account_id,
+            company.et_payroll_net_payable_account_id,
+        )
+        if not all(required_accounts):
+            return None
+
+        partner_id = self.employee_id.work_contact_id.id or False
+        total_expense = round(self.gross_pay + self.pension_employer, 2)
+        total_pension = round(self.pension_employee + self.pension_employer, 2)
+        net_and_other = round(self.net_pay + self.cost_sharing + self.other_deductions, 2)
+
+        line_vals = [
+            (0, 0, {
+                'name': f'{self.name} - Salary & Employer Pension Expense',
+                'account_id': company.et_payroll_expense_account_id.id,
+                'partner_id': partner_id,
+                'debit': total_expense,
+                'credit': 0.0,
+            }),
+        ]
+        if self.income_tax > 0.0:
+            line_vals.append((0, 0, {
+                'name': f'{self.name} - PAYE Income Tax Payable',
+                'account_id': company.et_payroll_paye_account_id.id,
+                'partner_id': partner_id,
+                'debit': 0.0,
+                'credit': self.income_tax,
+            }))
+        if total_pension > 0.0:
+            line_vals.append((0, 0, {
+                'name': f'{self.name} - Pension Payable (7% + 11%)',
+                'account_id': company.et_payroll_pension_account_id.id,
+                'partner_id': partner_id,
+                'debit': 0.0,
+                'credit': total_pension,
+            }))
+        if net_and_other > 0.0:
+            line_vals.append((0, 0, {
+                'name': f'{self.name} - Net Salary & Deductions Payable',
+                'account_id': company.et_payroll_net_payable_account_id.id,
+                'partner_id': partner_id,
+                'debit': 0.0,
+                'credit': net_and_other,
+            }))
+
+        return {
+            'move_type': 'entry',
+            'journal_id': company.et_payroll_journal_id.id,
+            'date': self.date_to,
+            'ref': self.name,
+            'line_ids': line_vals,
+        }
+
     def action_confirm(self):
         for slip in self:
             if slip.state != 'draft':
                 raise UserError('Only draft payslips can be confirmed.')
+            if not slip.move_id:
+                move_vals = slip._prepare_payroll_move_vals()
+                if move_vals:
+                    move = self.env['account.move'].create(move_vals)
+                    move.action_post()
+                    slip.move_id = move
             slip.state = 'confirmed'
 
     def action_paid(self):

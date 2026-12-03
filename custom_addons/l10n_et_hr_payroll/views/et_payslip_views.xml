@@ -45,6 +45,7 @@
                             <field name="date_from" readonly="state != 'draft'"/>
                             <field name="date_to" readonly="state != 'draft'"/>
                             <field name="ethiopian_period" readonly="state != 'draft'"/>
+                            <field name="move_id" readonly="1" invisible="not move_id"/>
                         </group>
                     </group>
                     <notebook>
