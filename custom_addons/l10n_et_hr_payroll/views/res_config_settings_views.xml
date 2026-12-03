@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_et_payroll" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.et.payroll</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="hr.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='hr']" position="inside">
+                <block title="Ethiopian Payroll Accounting" name="et_payroll_accounting_setting_container">
+                    <setting string="Payroll Journal" help="Miscellaneous journal used when confirming Ethiopian payslips.">
+                        <field name="et_payroll_journal_id"/>
+                    </setting>
+                    <setting string="Salary &amp; Pension Expense Account">
+                        <field name="et_payroll_expense_account_id"/>
+                    </setting>
+                    <setting string="PAYE Income Tax Payable Account">
+                        <field name="et_payroll_paye_account_id"/>
+                    </setting>
+                    <setting string="Pension Payable Account (7% + 11%)">
+                        <field name="et_payroll_pension_account_id"/>
+                    </setting>
+                    <setting string="Net Salaries Payable Account">
+                        <field name="et_payroll_net_payable_account_id"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>
