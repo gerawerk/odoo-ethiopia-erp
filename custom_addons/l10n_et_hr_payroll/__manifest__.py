@@ -27,6 +27,7 @@ Ethiopian Payroll Management (Proclamation No. 979/2016)
         'views/hr_employee_views.xml',
         'views/hr_contract_views.xml',
         'views/et_payslip_views.xml',
+        'wizard/et_payroll_mor_wizard_views.xml',
     ],
     'installable': True,
     'application': True,

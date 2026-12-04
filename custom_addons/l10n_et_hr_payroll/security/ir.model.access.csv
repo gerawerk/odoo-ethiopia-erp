@@ -1,3 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_et_payslip_hr_user,et.payslip.hr_user,model_et_payslip,hr.group_hr_user,1,1,1,1
 access_et_payslip_run_hr_user,et.payslip.run.hr_user,model_et_payslip_run,hr.group_hr_user,1,1,1,1
+access_et_payroll_mor_wizard_hr_user,et.payroll.mor.wizard.hr_user,model_et_payroll_mor_wizard,hr.group_hr_user,1,1,1,1
