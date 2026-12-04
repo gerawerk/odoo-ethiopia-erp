@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_payroll_mor_wizard_form" model="ir.ui.view">
+        <field name="name">et.payroll.mor.wizard.form</field>
+        <field name="model">et.payroll.mor.wizard</field>
+        <field name="arch" type="xml">
+            <form string="MOR / POESSA Payroll Declaration">
+                <group>
+                    <group>
+                        <field name="company_id" groups="base.group_multi_company"/>
+                        <field name="declaration_type"/>
+                        <field name="ethiopian_period" placeholder="e.g. Hidar 2019 EC"/>
+                    </group>
+                    <group>
+                        <field name="date_from"/>
+                        <field name="date_to"/>
+                    </group>
+                </group>
+                <group invisible="not csv_file">
+                    <field name="csv_filename" invisible="1"/>
+                    <field name="csv_file" filename="csv_filename" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_export_csv" string="Export CSV" type="object" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_payroll_mor_wizard" model="ir.actions.act_window">
+        <field name="name">MOR / POESSA Declarations</field>
+        <field name="res_model">et.payroll.mor.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_et_payroll_mor_wizard"
+        name="MOR / POESSA Declarations"
+        parent="menu_et_payroll_root"
+        action="action_et_payroll_mor_wizard"
+        sequence="30"
+    />
+</odoo>

@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import base64
 from datetime import date
 
 from odoo.tests.common import TransactionCase
@@ -118,3 +119,51 @@ class TestEthiopianPayroll(TransactionCase):
         total_credit = sum(slip.move_id.line_ids.mapped('credit'))
         self.assertAlmostEqual(total_debit, total_credit)
         self.assertAlmostEqual(total_debit, 11100.0)  # 10000 gross + 1100 employer pension
+
+    def test_mor_paye_and_poessa_pension_csv_export(self):
+        employee = self.env['hr.employee'].create({
+            'name': 'Haile Gebrselassie',
+            'et_tin': '0987654321',
+            'et_pension_number': 'PEN-9988',
+        })
+        contract = self.env['hr.contract'].create({
+            'name': 'Haile Contract',
+            'employee_id': employee.id,
+            'wage': 10000.0,
+            'et_pension_applicable': True,
+            'state': 'open',
+            'date_start': date(2026, 1, 1),
+        })
+        slip = self.env['et.payslip'].create({
+            'name': 'SLIP/2026/11/003',
+            'employee_id': employee.id,
+            'contract_id': contract.id,
+            'date_from': date(2026, 11, 1),
+            'date_to': date(2026, 11, 30),
+        })
+        slip.action_compute()
+        slip.action_confirm()
+
+        paye_wizard = self.env['et.payroll.mor.wizard'].create({
+            'declaration_type': 'paye',
+            'date_from': date(2026, 11, 1),
+            'date_to': date(2026, 11, 30),
+            'ethiopian_period': 'Hidar 2019 EC',
+        })
+        paye_wizard.action_export_csv()
+        paye_csv = base64.b64decode(paye_wizard.csv_file).decode('utf-8')
+        self.assertIn('Haile Gebrselassie', paye_csv)
+        self.assertIn('0987654321', paye_csv)
+
+        pension_wizard = self.env['et.payroll.mor.wizard'].create({
+            'declaration_type': 'pension',
+            'date_from': date(2026, 11, 1),
+            'date_to': date(2026, 11, 30),
+            'ethiopian_period': 'Hidar 2019 EC',
+        })
+        pension_wizard.action_export_csv()
+        pension_csv = base64.b64decode(pension_wizard.csv_file).decode('utf-8')
+        self.assertIn('PEN-9988', pension_csv)
+        self.assertIn('700.00', pension_csv)
+        self.assertIn('1100.00', pension_csv)
+        self.assertIn('1800.00', pension_csv)
