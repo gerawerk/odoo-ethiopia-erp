@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_et_financial_statement" model="ir.actions.report">
+        <field name="name">Ethiopian Financial Statement</field>
+        <field name="model">l10n_et.financial.statement.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_reports.report_et_financial_statement</field>
+        <field name="report_file">l10n_et_reports.report_et_financial_statement</field>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_financial_statement">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>
+                            <span t-if="doc.statement_type == 'trial_balance'">Trial Balance</span>
+                            <span t-elif="doc.statement_type == 'profit_loss'">Profit &amp; Loss (Income Statement)</span>
+                            <span t-else="">Balance Sheet (Statement of Financial Position)</span>
+                        </h2>
+                        <p>
+                            <strong>Company:</strong> <span t-field="doc.company_id.name"/><br/>
+                            <strong>Period (GC):</strong> <span t-field="doc.date_from"/> to <span t-field="doc.date_to"/><br/>
+                            <t t-if="doc.ethiopian_fiscal_year">
+                                <strong>Ethiopian Fiscal Year (EC):</strong> <span t-field="doc.ethiopian_fiscal_year"/>
+                            </t>
+                        </p>
+
+                        <t t-set="lines" t-value="doc._get_report_lines()"/>
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Code</th>
+                                    <th>Account</th>
+                                    <th class="text-end">Debit</th>
+                                    <th class="text-end">Credit</th>
+                                    <th class="text-end">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="lines" t-as="line">
+                                    <td><span t-esc="line['code']"/></td>
+                                    <td><span t-esc="line['name']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % line['debit']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % line['credit']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % line['balance']"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
