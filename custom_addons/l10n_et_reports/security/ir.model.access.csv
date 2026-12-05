@@ -1,2 +1,3 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_mor_tax_declaration_wizard,l10n_et.mor.tax.declaration.wizard,model_l10n_et_mor_tax_declaration_wizard,account.group_account_user,1,1,1,1
+access_et_financial_statement_wizard,l10n_et.financial.statement.wizard,model_l10n_et_financial_statement_wizard,account.group_account_user,1,1,1,1

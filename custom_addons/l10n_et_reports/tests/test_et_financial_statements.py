@@ -1,0 +1,59 @@
+# Part of Odoo. See LICENSE file for full copyright and licensing details.
+
+from datetime import date
+
+from odoo.tests.common import TransactionCase
+
+
+class TestEtFinancialStatements(TransactionCase):
+    def test_trial_balance_and_pnl_lines(self):
+        company = self.env.company
+        journal = self.env['account.journal'].search([
+            ('company_id', '=', company.id),
+            ('type', '=', 'general'),
+        ], limit=1)
+        cash_acc = self.env['account.account'].create({
+            'name': 'ET Test Cash',
+            'code': '1010ET',
+            'account_type': 'asset_cash',
+        })
+        rev_acc = self.env['account.account'].create({
+            'name': 'ET Test Revenue',
+            'code': '4010ET',
+            'account_type': 'income',
+        })
+        move = self.env['account.move'].create({
+            'move_type': 'entry',
+            'journal_id': journal.id,
+            'date': date(2026, 11, 15),
+            'line_ids': [
+                (0, 0, {'name': 'Cash In', 'account_id': cash_acc.id, 'debit': 5000.0, 'credit': 0.0}),
+                (0, 0, {'name': 'Sales Rev', 'account_id': rev_acc.id, 'debit': 0.0, 'credit': 5000.0}),
+            ],
+        })
+        move.action_post()
+
+        tb_wizard = self.env['l10n_et.financial.statement.wizard'].create({
+            'statement_type': 'trial_balance',
+            'date_from': date(2026, 11, 1),
+            'date_to': date(2026, 11, 30),
+            'ethiopian_fiscal_year': 'EFY 2019',
+        })
+        tb_codes = {line['code'] for line in tb_wizard._get_report_lines()}
+        self.assertIn('1010ET', tb_codes)
+        self.assertIn('4010ET', tb_codes)
+
+        pnl_wizard = self.env['l10n_et.financial.statement.wizard'].create({
+            'statement_type': 'profit_loss',
+            'date_from': date(2026, 11, 1),
+            'date_to': date(2026, 11, 30),
+        })
+        pnl_codes = {line['code'] for line in pnl_wizard._get_report_lines()}
+        self.assertIn('4010ET', pnl_codes)
+        self.assertNotIn('1010ET', pnl_codes)
+
+        pdf_action = tb_wizard.action_print_pdf()
+        self.assertEqual(
+            pdf_action['report_name'],
+            'l10n_et_reports.report_et_financial_statement',
+        )

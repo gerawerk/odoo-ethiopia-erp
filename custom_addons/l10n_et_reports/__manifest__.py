@@ -24,7 +24,9 @@ financial reporting for Odoo 18.0 Community:
     'data': [
         'security/ir.model.access.csv',
         'report/mor_tax_declaration_report.xml',
+        'report/et_financial_statement_report.xml',
         'wizard/mor_tax_declaration_wizard_views.xml',
+        'wizard/et_financial_statement_wizard_views.xml',
     ],
     'installable': True,
     'application': False,
