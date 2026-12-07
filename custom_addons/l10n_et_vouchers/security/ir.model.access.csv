@@ -6,3 +6,4 @@ access_et_voucher_manager,et.voucher.manager,model_et_voucher,group_voucher_mana
 access_et_voucher_base_user,et.voucher.base,model_et_voucher,base.group_user,1,1,1,0
 access_et_voucher_line_user,et.voucher.line.user,model_et_voucher_line,base.group_user,1,1,1,1
 access_et_voucher_line_manager,et.voucher.line.manager,model_et_voucher_line,group_voucher_manager,1,1,1,1
+access_petty_cash_replenishment_wizard,et.petty.cash.replenishment.wizard,model_et_petty_cash_replenishment_wizard,base.group_user,1,1,1,1

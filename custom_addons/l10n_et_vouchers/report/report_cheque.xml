@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_et_cheque" model="ir.actions.report">
+        <field name="name">Bank Cheque (ቼክ)</field>
+        <field name="model">et.voucher</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_vouchers.report_et_cheque_template</field>
+        <field name="report_file">l10n_et_vouchers.report_et_cheque_template</field>
+        <field name="binding_model_id" ref="model_et_voucher"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_cheque_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="border: 1px dashed #666; padding: 24px; min-height: 280px;">
+                        <div class="row mb-4">
+                            <div class="col-7">
+                                <strong><span t-field="doc.company_id.name"/></strong><br/>
+                                <small class="text-muted">Cheque No: <span t-field="doc.cheque_number"/> | Voucher: <span t-field="doc.name"/></small>
+                            </div>
+                            <div class="col-5 text-end">
+                                <strong>Date:</strong>
+                                <span t-if="doc.cheque_date" t-field="doc.cheque_date"/>
+                                <span t-else="" t-field="doc.date"/>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-8">
+                                <strong>PAY TO THE ORDER OF:</strong><br/>
+                                <span style="font-size: 16px;" t-field="doc.partner_id.name"/>
+                            </div>
+                            <div class="col-4 text-end">
+                                <div style="border: 1px solid #222; padding: 8px; font-size: 16px; font-weight: bold;">
+                                    ** <span t-field="doc.amount_total"/> **
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <strong>THE SUM OF:</strong><br/>
+                            <span t-field="doc.amount_in_words_en"/><br/>
+                            <small class="text-muted"><span t-field="doc.amount_in_words_am"/></small>
+                        </div>
+
+                        <div class="row mt-5">
+                            <div class="col-6">
+                                <small class="text-muted">Memo: <span t-field="doc.narration"/></small>
+                            </div>
+                            <div class="col-6 text-end">
+                                _______________________________<br/>
+                                <small>Authorized Signatory</small>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

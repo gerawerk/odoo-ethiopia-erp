@@ -486,6 +486,13 @@ class EtVoucher(models.Model):
         self.ensure_one()
         return self.env.ref('l10n_et_vouchers.action_report_et_voucher').report_action(self)
 
+    def action_print_cheque(self):
+        """Prints a physical Bank Cheque overlay PDF for Bank Payment Vouchers (BPV)."""
+        self.ensure_one()
+        if self.voucher_type != 'bpv':
+            raise UserError(_('Cheque printing is only available for Bank Payment Vouchers (BPV).'))
+        return self.env.ref('l10n_et_vouchers.action_report_et_cheque').report_action(self)
+
     def action_view_journal_entry(self):
         """Action for the smart button on form view opening the created journal entry."""
         self.ensure_one()
