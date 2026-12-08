@@ -35,6 +35,7 @@ Features:
     'data': [
         'security/security_groups.xml',
         'security/ir.model.access.csv',
+        'security/ir_rule.xml',
         'data/ir_sequence_data.xml',
         'report/report_voucher.xml',
         'report/report_cheque.xml',

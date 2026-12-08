@@ -22,6 +22,7 @@ Ethiopian Payroll Management (Proclamation No. 979/2016)
     ],
     'data': [
         'security/ir.model.access.csv',
+        'security/ir_rule.xml',
         'report/et_payslip_report.xml',
         'views/res_config_settings_views.xml',
         'views/hr_employee_views.xml',
