@@ -9,11 +9,11 @@ Building on the Phase 1 foundation (`l10n_et_tax`, `l10n_et_vouchers`, `l10n_et_
 
 | Day | Focus Area | Module | Key Deliverable |
 | :-: | :--- | :--- | :--- |
-| **Day 11** | **Voucher ↔ Invoice/Bill Reconciliation** | `l10n_et_vouchers` | Link `et.voucher.line` directly to open Vendor Bills / Customer Invoices; auto-populate account/amount and auto-reconcile on payment disbursement (`Paid` status). |
-| **Day 12** | **Monthly MOR Tax Declarations** | `l10n_et_reports` | Wizard + QWeb PDF & CSV export for **Monthly VAT Return** (Output vs. Input VAT) and **Monthly WHT Remittance Schedule** grouped by Ethiopian Month & Year. |
-| **Day 13** | **Ethiopian Financial Statements** | `l10n_et_reports` | Community **Trial Balance**, **Profit & Loss**, and **Balance Sheet** filtered by Ethiopian Fiscal Year (`EFY`, Hamle 1 – Sene 30) with dual GC/EC headers. |
-| **Day 14** | **Cheque Printing & Petty Cash Imprest** | `l10n_et_vouchers` | Printable physical **Bank Cheque QWeb overlay** for BPVs + **Petty Cash Imprest Replenishment** wizard summarizing posted PCVs. |
-| **Day 15** | **Test Suite & Multi-Company Hardening** | All modules | Odoo `TransactionCase` test suites for `l10n_et_tax` & `l10n_et_vouchers`, `ir.rule` multi-company record rules, and Phase 2 end-to-end verification. |
+| **Day 11** | **Voucher ↔ Invoice/Bill Reconciliation** | `l10n_et_vouchers` | ✅ Link `et.voucher.line` directly to open Vendor Bills / Customer Invoices; auto-populate account/amount and auto-reconcile on payment disbursement (`Paid` status). |
+| **Day 12** | **Monthly MOR Tax Declarations** | `l10n_et_reports` | ✅ Wizard + QWeb PDF & CSV export for **Monthly VAT Return** (Output vs. Input VAT) and **Monthly WHT Remittance Schedule** grouped by Ethiopian Month & Year. |
+| **Day 13** | **Ethiopian Financial Statements** | `l10n_et_reports` | ✅ Community **Trial Balance**, **Profit & Loss**, and **Balance Sheet** filtered by Ethiopian Fiscal Year (`EFY`, Hamle 1 – Sene 30) with dual GC/EC headers. |
+| **Day 14** | **Cheque Printing & Petty Cash Imprest** | `l10n_et_vouchers` | ✅ Printable physical **Bank Cheque QWeb overlay** for BPVs + **Petty Cash Imprest Replenishment** wizard summarizing posted PCVs. |
+| **Day 15** | **Test Suite & Multi-Company Hardening** | All modules | ✅ Odoo `TransactionCase` test suites for `l10n_et_tax`, `l10n_et_vouchers`, `l10n_et_reports`, & `l10n_et_hr_payroll`, plus `ir.rule` multi-company record rules. |
 
 ---
 

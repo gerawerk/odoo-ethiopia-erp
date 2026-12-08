@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="et_payslip_comp_rule" model="ir.rule">
+        <field name="name">Ethiopian Payslip: multi-company</field>
+        <field name="model_id" ref="model_et_payslip"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+
+    <record id="et_payslip_run_comp_rule" model="ir.rule">
+        <field name="name">Ethiopian Payroll Batch: multi-company</field>
+        <field name="model_id" ref="model_et_payslip_run"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
+</odoo>
