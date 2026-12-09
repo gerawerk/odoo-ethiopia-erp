@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_store_document_list" model="ir.ui.view">
+        <field name="name">et.store.document.list</field>
+        <field name="model">et.store.document</field>
+        <field name="arch" type="xml">
+            <list string="Store Documents">
+                <field name="name"/>
+                <field name="doc_type"/>
+                <field name="date"/>
+                <field name="warehouse_id"/>
+                <field name="partner_id"/>
+                <field name="department_name"/>
+                <field name="total_amount"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_store_document_form" model="ir.ui.view">
+        <field name="name">et.store.document.form</field>
+        <field name="model">et.store.document</field>
+        <field name="arch" type="xml">
+            <form string="Ethiopian Store Document">
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_done" string="Complete &amp; Number" type="object" class="btn-success" invisible="state != 'approved'"/>
+                    <button name="action_print_document" string="Print PDF" type="object" class="btn-secondary"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state not in ('draft', 'approved')"/>
+                    <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="doc_type" readonly="state != 'draft'"/>
+                            <field name="warehouse_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="department_name" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="ethiopian_date" readonly="state != 'draft'"/>
+                            <field name="reference" readonly="state != 'draft'"/>
+                            <field name="picking_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Items &amp; Bin Cards">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="description"/>
+                                    <field name="bin_location"/>
+                                    <field name="uom_id"/>
+                                    <field name="quantity"/>
+                                    <field name="unit_cost"/>
+                                    <field name="subtotal"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="total_amount"/>
+                            </group>
+                        </page>
+                        <page string="Signatories &amp; Notes">
+                            <group>
+                                <field name="prepared_by_id"/>
+                                <field name="approved_by_id"/>
+                                <field name="storekeeper_id"/>
+                            </group>
+                            <field name="notes" placeholder="Additional remarks..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_store_document_all" model="ir.actions.act_window">
+        <field name="name">All Store Documents</field>
+        <field name="res_model">et.store.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="action_et_store_grn" model="ir.actions.act_window">
+        <field name="name">Goods Receiving Notes (GRN)</field>
+        <field name="res_model">et.store.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'grn')]</field>
+        <field name="context">{'default_doc_type': 'grn'}</field>
+    </record>
+
+    <record id="action_et_store_siv" model="ir.actions.act_window">
+        <field name="name">Store Issue Vouchers (SIV)</field>
+        <field name="res_model">et.store.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'siv')]</field>
+        <field name="context">{'default_doc_type': 'siv'}</field>
+    </record>
+
+    <record id="action_et_store_srv" model="ir.actions.act_window">
+        <field name="name">Store Return Vouchers (SRV)</field>
+        <field name="res_model">et.store.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('doc_type', '=', 'srv')]</field>
+        <field name="context">{'default_doc_type': 'srv'}</field>
+    </record>
+
+    <menuitem id="menu_et_inventory_root" name="ET Store" sequence="88"/>
+    <menuitem id="menu_et_store_all" name="All Store Documents" parent="menu_et_inventory_root" action="action_et_store_document_all" sequence="10"/>
+    <menuitem id="menu_et_store_grn" name="Goods Receiving (GRN)" parent="menu_et_inventory_root" action="action_et_store_grn" sequence="20"/>
+    <menuitem id="menu_et_store_siv" name="Store Issue (SIV)" parent="menu_et_inventory_root" action="action_et_store_siv" sequence="30"/>
+    <menuitem id="menu_et_store_srv" name="Store Return (SRV)" parent="menu_et_inventory_root" action="action_et_store_srv" sequence="40"/>
+</odoo>

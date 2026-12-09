@@ -15,7 +15,7 @@ This repository houses a modular suite of Ethiopian business modules complying w
 | **`l10n_et_calendar`** | Ethiopian (Ge'ez) Calendar | 13-month calendar engine, Hamle 1 – Sene 30 fiscal year, and dual-date (GC + EC) display on invoices and vouchers. | 🚀 Active |
 | **`l10n_et_reports`** | Ethiopian Statutory & MOR Reports | Monthly MOR VAT Return & WHT Remittance Schedule wizard with CSV export and QWeb PDF report. | 🚀 Active |
 | **`l10n_et_hr_payroll`** | Ethiopian Payroll & PIT | Employment Income Tax progressive brackets (0% - 35%), 7% employee + 11% employer pension (18% total), overtime, and payslips. | 🚀 Active |
-| **`l10n_et_inventory`** | Ethiopian Store Documents | Goods Receiving Note (GRN), Store Issue Voucher (SIV), Store Return Voucher (SRV), and bin card controls. | 📋 Planned |
+| **`l10n_et_inventory`** | Ethiopian Store Documents | Goods Receiving Note (GRN), Store Issue Voucher (SIV), Store Return Voucher (SRV), and bin card controls. | 🚀 Active |
 
 ---
 

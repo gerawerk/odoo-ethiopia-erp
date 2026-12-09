@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_et_store_document" model="ir.actions.report">
+        <field name="name">Ethiopian Store Document (GRN / SIV / SRV)</field>
+        <field name="model">et.store.document</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_inventory.report_et_store_document_template</field>
+        <field name="report_file">l10n_et_inventory.report_et_store_document_template</field>
+        <field name="binding_model_id" ref="model_et_store_document"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_store_document_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>
+                            <span t-if="doc.doc_type == 'grn'">Goods Receiving Note (GRN / የዕቃ መቀበያ ሰነድ)</span>
+                            <span t-elif="doc.doc_type == 'siv'">Store Issue Voucher (SIV / የዕቃ ማውጫ ሰነድ)</span>
+                            <span t-else="">Store Return Voucher (SRV / የዕቃ መመለሻ ሰነድ)</span>
+                        </h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Document No.:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Warehouse:</strong> <span t-field="doc.warehouse_id.name"/><br/>
+                                <strong>Supplier / Recipient:</strong> <span t-field="doc.partner_id.name"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Date (GC):</strong> <span t-field="doc.date"/><br/>
+                                <t t-if="doc.ethiopian_date">
+                                    <strong>Date (EC):</strong> <span t-field="doc.ethiopian_date"/><br/>
+                                </t>
+                                <strong>Department / Ref:</strong> <span t-field="doc.department_name"/> <span t-field="doc.reference"/>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Item</th>
+                                    <th>Bin Card</th>
+                                    <th>UoM</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Unit Cost</th>
+                                    <th class="text-end">Total</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td><span t-esc="line_index + 1"/></td>
+                                    <td><span t-field="line.product_id.display_name"/></td>
+                                    <td><span t-field="line.bin_location"/></td>
+                                    <td><span t-field="line.uom_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.unit_cost"/></td>
+                                    <td class="text-end"><span t-field="line.subtotal"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4 class="text-end mt-3">
+                            Total Value: <span t-field="doc.total_amount"/>
+                        </h4>
+
+                        <div class="row mt-5">
+                            <div class="col-4">
+                                <strong>Prepared By:</strong><br/>
+                                <span t-field="doc.prepared_by_id.name"/>
+                            </div>
+                            <div class="col-4">
+                                <strong>Approved By:</strong><br/>
+                                <span t-field="doc.approved_by_id.name"/>
+                            </div>
+                            <div class="col-4">
+                                <strong>Storekeeper:</strong><br/>
+                                <span t-field="doc.storekeeper_id.name"/>
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
