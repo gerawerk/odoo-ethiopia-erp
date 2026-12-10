@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_et_inventory" model="ir.ui.view">
+        <field name="name">stock.picking.form.et.inventory</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.view_picking_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_create_et_store_document"
+                        string="Create Store Doc (GRN/SIV/SRV)"
+                        type="object"
+                        class="btn-secondary"/>
+            </xpath>
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_et_store_documents"
+                        type="object"
+                        class="oe_stat_button"
+                        icon="fa-file-text-o"
+                        invisible="et_store_document_count == 0">
+                    <field name="et_store_document_count" widget="statinfo" string="Store Docs"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>
