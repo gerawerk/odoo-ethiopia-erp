@@ -1,5 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import base64
+from datetime import date
+
 from odoo.tests.common import TransactionCase
 
 
@@ -63,3 +66,49 @@ class TestEtStoreDocument(TransactionCase):
         self.assertEqual(len(doc.line_ids), 1)
         self.assertAlmostEqual(doc.total_amount, 6000.0)
         self.assertEqual(picking.et_store_document_count, 1)
+
+    def test_bin_card_ledger_running_balance(self):
+        product = self.env['product.product'].create({
+            'name': 'Safety Helmet',
+            'type': 'consu',
+        })
+        grn = self.env['et.store.document'].create({
+            'doc_type': 'grn',
+            'date': date(2026, 12, 1),
+            'line_ids': [(0, 0, {'product_id': product.id, 'bin_location': 'BIN-B2', 'quantity': 20.0})],
+        })
+        grn.action_approve()
+        grn.action_done()
+
+        siv = self.env['et.store.document'].create({
+            'doc_type': 'siv',
+            'date': date(2026, 12, 2),
+            'line_ids': [(0, 0, {'product_id': product.id, 'bin_location': 'BIN-B2', 'quantity': 7.0})],
+        })
+        siv.action_approve()
+        siv.action_done()
+
+        srv = self.env['et.store.document'].create({
+            'doc_type': 'srv',
+            'date': date(2026, 12, 3),
+            'line_ids': [(0, 0, {'product_id': product.id, 'bin_location': 'BIN-B2', 'quantity': 2.0})],
+        })
+        srv.action_approve()
+        srv.action_done()
+
+        wiz = self.env['et.bin.card.wizard'].create({
+            'product_id': product.id,
+            'bin_location': 'BIN-B2',
+            'date_from': date(2026, 12, 1),
+            'date_to': date(2026, 12, 31),
+        })
+        entries = wiz._get_ledger_entries()
+        self.assertEqual([e['balance'] for e in entries], [20.0, 13.0, 15.0])
+
+        wiz.action_export_csv()
+        csv_text = base64.b64decode(wiz.csv_file).decode('utf-8')
+        self.assertIn('BIN-B2', csv_text)
+        self.assertIn('15.00', csv_text)
+
+        pdf_action = wiz.action_print_pdf()
+        self.assertEqual(pdf_action['report_name'], 'l10n_et_inventory.report_et_bin_card_template')
