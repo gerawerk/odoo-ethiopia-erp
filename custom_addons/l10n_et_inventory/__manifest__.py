@@ -25,6 +25,7 @@ Implements standard Ethiopian store accountability documents:
         'data/ir_sequence_data.xml',
         'report/report_store_document.xml',
         'views/et_store_document_views.xml',
+        'views/stock_picking_views.xml',
     ],
     'installable': True,
     'application': True,

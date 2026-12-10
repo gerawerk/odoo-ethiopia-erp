@@ -82,6 +82,26 @@ class EtStoreDocument(models.Model):
         for doc in self:
             doc.total_amount = sum(doc.line_ids.mapped('subtotal'))
 
+    @api.onchange('picking_id')
+    def _onchange_picking_id(self):
+        if not self.picking_id:
+            return
+        picking = self.picking_id
+        self.partner_id = picking.partner_id
+        self.warehouse_id = picking.picking_type_id.warehouse_id
+        self.reference = picking.origin or picking.name
+        if not self.line_ids:
+            self.line_ids = [
+                (0, 0, {
+                    'product_id': move.product_id.id,
+                    'description': move.name or move.product_id.display_name,
+                    'uom_id': move.product_uom.id,
+                    'quantity': move.product_uom_qty,
+                    'unit_cost': move.product_id.standard_price,
+                })
+                for move in picking.move_ids
+            ]
+
     def action_approve(self):
         for doc in self:
             if doc.state != 'draft':
