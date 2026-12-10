@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_et_bin_card" model="ir.actions.report">
+        <field name="name">Bin Card Ledger</field>
+        <field name="model">et.bin.card.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_inventory.report_et_bin_card_template</field>
+        <field name="report_file">l10n_et_inventory.report_et_bin_card_template</field>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_bin_card_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Bin Card Ledger (ቢን ካርድ)</h2>
+                        <p>
+                            <strong>Company:</strong> <span t-field="doc.company_id.name"/><br/>
+                            <strong>Item:</strong> <span t-field="doc.product_id.display_name"/><br/>
+                            <t t-if="doc.bin_location">
+                                <strong>Bin Card No.:</strong> <span t-field="doc.bin_location"/><br/>
+                            </t>
+                            <strong>Period (GC):</strong> <span t-field="doc.date_from"/> to <span t-field="doc.date_to"/>
+                        </p>
+
+                        <t t-set="entries" t-value="doc._get_ledger_entries()"/>
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Date (GC)</th>
+                                    <th>Document No.</th>
+                                    <th>Type</th>
+                                    <th>Bin</th>
+                                    <th class="text-end">In (GRN/SRV)</th>
+                                    <th class="text-end">Out (SIV)</th>
+                                    <th class="text-end">Balance</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="entries" t-as="entry">
+                                    <td><span t-esc="entry['date']"/></td>
+                                    <td><span t-esc="entry['doc_no']"/></td>
+                                    <td><span t-esc="entry['doc_type']"/></td>
+                                    <td><span t-esc="entry['bin_location']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % entry['qty_in']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % entry['qty_out']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % entry['balance']"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>
