@@ -57,3 +57,14 @@ class TestEtFinancialStatements(TransactionCase):
             pdf_action['report_name'],
             'l10n_et_reports.report_et_financial_statement',
         )
+
+    def test_efy_year_onchange_populates_bounds(self):
+        wiz = self.env['l10n_et.financial.statement.wizard'].new({
+            'statement_type': 'balance_sheet',
+            'efy_year': 2019,
+        })
+        wiz._onchange_efy_year()
+        self.assertTrue(wiz.date_from)
+        self.assertTrue(wiz.date_to)
+        self.assertLess(wiz.date_from, wiz.date_to)
+        self.assertIn('EFY 2019', wiz.ethiopian_fiscal_year)
