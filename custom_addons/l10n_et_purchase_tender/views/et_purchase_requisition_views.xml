@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_purchase_requisition_list" model="ir.ui.view">
+        <field name="name">et.purchase.requisition.list</field>
+        <field name="model">et.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <list string="Purchase Requisitions">
+                <field name="name"/>
+                <field name="request_date"/>
+                <field name="department_name"/>
+                <field name="requester_id"/>
+                <field name="procurement_method"/>
+                <field name="estimated_total"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_purchase_requisition_form" model="ir.ui.view">
+        <field name="name">et.purchase.requisition.form</field>
+        <field name="model">et.purchase.requisition</field>
+        <field name="arch" type="xml">
+            <form string="Ethiopian Purchase Requisition">
+                <header>
+                    <button name="action_submit" string="Submit" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve" type="object" class="btn-success" invisible="state != 'submitted'"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state not in ('draft', 'submitted')"/>
+                    <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="department_name" readonly="state != 'draft'"/>
+                            <field name="requester_id" readonly="state != 'draft'"/>
+                            <field name="procurement_method" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="request_date" readonly="state != 'draft'"/>
+                            <field name="required_date" readonly="state != 'draft'"/>
+                            <field name="ethiopian_date" readonly="state != 'draft'"/>
+                            <field name="approved_by_id" readonly="1" invisible="not approved_by_id"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Requested Items">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="product_id"/>
+                                    <field name="description"/>
+                                    <field name="uom_id"/>
+                                    <field name="quantity"/>
+                                    <field name="estimated_unit_price"/>
+                                    <field name="estimated_subtotal"/>
+                                </list>
+                            </field>
+                            <group class="oe_subtotal_footer oe_right">
+                                <field name="estimated_total"/>
+                            </group>
+                        </page>
+                        <page string="Justification">
+                            <field name="justification" readonly="state != 'draft'" placeholder="Business need and budget justification..."/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_purchase_requisition" model="ir.actions.act_window">
+        <field name="name">Purchase Requisitions (PRQ)</field>
+        <field name="res_model">et.purchase.requisition</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_procurement_root" name="ET Procurement" sequence="89"/>
+    <menuitem id="menu_et_purchase_requisition" name="Purchase Requisitions (PRQ)" parent="menu_et_procurement_root" action="action_et_purchase_requisition" sequence="10"/>
+</odoo>
