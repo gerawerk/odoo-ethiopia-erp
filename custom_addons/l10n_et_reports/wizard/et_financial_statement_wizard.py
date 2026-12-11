@@ -4,7 +4,9 @@ import base64
 import csv
 import io
 
-from odoo import fields, models
+from odoo import api, fields, models
+
+from odoo.addons.l10n_et_calendar.tools.ethiopian_date import get_ethiopian_fiscal_year_bounds
 
 _PNL_ACCOUNT_TYPES = (
     'income',
@@ -51,12 +53,24 @@ class EtFinancialStatementWizard(models.TransientModel):
     )
     date_from = fields.Date(string='Start Date (GC)', required=True)
     date_to = fields.Date(string='End Date (GC)', required=True)
+    efy_year = fields.Integer(
+        string='EFY Year (e.g. 2019)',
+        help='Enter an Ethiopian Fiscal Year to auto-fill Hamle 1 to Sene 30 GC dates.',
+    )
     ethiopian_fiscal_year = fields.Char(
         string='Ethiopian Fiscal Year (EFY)',
         help='e.g. EFY 2018 (Hamle 1, 2017 - Sene 30, 2018 EC)',
     )
     csv_file = fields.Binary(string='CSV Export', readonly=True)
     csv_filename = fields.Char(string='Filename', readonly=True)
+
+    @api.onchange('efy_year')
+    def _onchange_efy_year(self):
+        if self.efy_year and self.efy_year > 1900:
+            start_gc, end_gc = get_ethiopian_fiscal_year_bounds(self.efy_year)
+            self.date_from = start_gc
+            self.date_to = end_gc
+            self.ethiopian_fiscal_year = f'EFY {self.efy_year} (Hamle 1 - Sene 30)'
 
     def _get_report_lines(self):
         self.ensure_one()

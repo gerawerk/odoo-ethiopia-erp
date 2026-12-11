@@ -9,6 +9,7 @@
                     <group>
                         <field name="company_id" groups="base.group_multi_company"/>
                         <field name="statement_type"/>
+                        <field name="efy_year" placeholder="e.g. 2019"/>
                         <field name="ethiopian_fiscal_year" placeholder="e.g. EFY 2018 (Hamle 1 - Sene 30)"/>
                     </group>
                     <group>
