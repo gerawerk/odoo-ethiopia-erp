@@ -24,6 +24,7 @@ class EtPurchaseRequisition(models.Model):
         default=lambda self: self.env.user,
     )
     approved_by_id = fields.Many2one('res.users', string='Approved By', readonly=True)
+    tender_id = fields.Many2one('et.tender', string='Tender / RFQ', readonly=True, copy=False)
     department_name = fields.Char(string='Department / Unit', required=True)
     request_date = fields.Date(string='Request Date (GC)', required=True, default=fields.Date.context_today)
     required_date = fields.Date(string='Required By Date')
@@ -90,6 +91,39 @@ class EtPurchaseRequisition(models.Model):
 
     def action_draft(self):
         self.write({'state': 'draft'})
+
+    def action_create_tender(self):
+        self.ensure_one()
+        if self.state != 'approved':
+            raise UserError(_('Requisition must be approved before creating a tender.'))
+        if self.tender_id:
+            tender = self.tender_id
+        else:
+            tender = self.env['et.tender'].create({
+                'title': f'{self.name} - {self.department_name}',
+                'requisition_id': self.id,
+                'company_id': self.company_id.id,
+                'procurement_method': self.procurement_method,
+                'line_ids': [
+                    (0, 0, {
+                        'product_id': line.product_id.id,
+                        'description': line.description,
+                        'uom_id': line.uom_id.id,
+                        'quantity': line.quantity,
+                        'target_unit_price': line.estimated_unit_price,
+                    })
+                    for line in self.line_ids
+                ],
+            })
+            self.tender_id = tender
+        return {
+            'name': _('Procurement Tender'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'et.tender',
+            'view_mode': 'form',
+            'res_id': tender.id,
+            'target': 'current',
+        }
 
 
 class EtPurchaseRequisitionLine(models.Model):

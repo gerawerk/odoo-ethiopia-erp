@@ -25,6 +25,7 @@ Ethiopian Procurement & Tender Management
         'security/ir_rule.xml',
         'data/ir_sequence_data.xml',
         'views/et_purchase_requisition_views.xml',
+        'views/et_tender_views.xml',
     ],
     'installable': True,
     'application': True,

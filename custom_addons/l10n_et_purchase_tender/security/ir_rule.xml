@@ -5,4 +5,10 @@
         <field name="model_id" ref="model_et_purchase_requisition"/>
         <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
     </record>
+
+    <record id="et_tender_comp_rule" model="ir.rule">
+        <field name="name">Ethiopian Procurement Tender: multi-company</field>
+        <field name="model_id" ref="model_et_tender"/>
+        <field name="domain_force">['|', ('company_id', '=', False), ('company_id', 'in', company_ids)]</field>
+    </record>
 </odoo>

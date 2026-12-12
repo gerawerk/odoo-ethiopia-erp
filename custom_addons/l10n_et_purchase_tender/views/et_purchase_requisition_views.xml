@@ -24,6 +24,7 @@
                 <header>
                     <button name="action_submit" string="Submit" type="object" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_approve" string="Approve" type="object" class="btn-success" invisible="state != 'submitted'"/>
+                    <button name="action_create_tender" string="Create Tender / RFQ" type="object" class="btn-primary" invisible="state != 'approved'"/>
                     <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state not in ('draft', 'submitted')"/>
                     <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved"/>
@@ -44,6 +45,7 @@
                             <field name="required_date" readonly="state != 'draft'"/>
                             <field name="ethiopian_date" readonly="state != 'draft'"/>
                             <field name="approved_by_id" readonly="1" invisible="not approved_by_id"/>
+                            <field name="tender_id" readonly="1" invisible="not tender_id"/>
                         </group>
                     </group>
                     <notebook>

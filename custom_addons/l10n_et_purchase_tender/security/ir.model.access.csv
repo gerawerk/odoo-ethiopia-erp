@@ -1,3 +1,7 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_et_purchase_requisition_user,et.purchase.requisition.user,model_et_purchase_requisition,purchase.group_purchase_user,1,1,1,1
 access_et_purchase_requisition_line_user,et.purchase.requisition.line.user,model_et_purchase_requisition_line,purchase.group_purchase_user,1,1,1,1
+access_et_tender_user,et.tender.user,model_et_tender,purchase.group_purchase_user,1,1,1,1
+access_et_tender_line_user,et.tender.line.user,model_et_tender_line,purchase.group_purchase_user,1,1,1,1
+access_et_tender_bid_user,et.tender.bid.user,model_et_tender_bid,purchase.group_purchase_user,1,1,1,1
+access_et_tender_bid_line_user,et.tender.bid.line.user,model_et_tender_bid_line,purchase.group_purchase_user,1,1,1,1
