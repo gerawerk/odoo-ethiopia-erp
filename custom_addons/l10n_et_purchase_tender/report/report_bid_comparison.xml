@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_et_bid_comparison" model="ir.actions.report">
+        <field name="name">Bid Evaluation &amp; Comparison Matrix</field>
+        <field name="model">et.tender</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_purchase_tender.report_et_bid_comparison_template</field>
+        <field name="report_file">l10n_et_purchase_tender.report_et_bid_comparison_template</field>
+        <field name="binding_model_id" ref="model_et_tender"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_bid_comparison_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Bid Evaluation &amp; Comparison Matrix (የጨረታ ማወዳደሪያ ሰንጠረዥ)</h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Tender Ref.:</strong> <span t-field="doc.name"/><br/>
+                                <strong>Title:</strong> <span t-field="doc.title"/><br/>
+                                <strong>Method:</strong> <span t-field="doc.procurement_method"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Publish Date (GC):</strong> <span t-field="doc.publish_date"/><br/>
+                                <strong>Closing Date (GC):</strong> <span t-field="doc.closing_date"/><br/>
+                                <t t-if="doc.ethiopian_closing_date">
+                                    <strong>Closing Date (EC):</strong> <span t-field="doc.ethiopian_closing_date"/>
+                                </t>
+                            </div>
+                        </div>
+
+                        <h4>Requested Items</h4>
+                        <table class="table table-sm o_main_table mb-4">
+                            <thead>
+                                <tr>
+                                    <th>#</th>
+                                    <th>Item</th>
+                                    <th>UoM</th>
+                                    <th class="text-end">Qty</th>
+                                    <th class="text-end">Est. Unit Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.line_ids" t-as="line">
+                                    <td><span t-esc="line_index + 1"/></td>
+                                    <td><span t-field="line.product_id.display_name"/></td>
+                                    <td><span t-field="line.uom_id.name"/></td>
+                                    <td class="text-end"><span t-field="line.quantity"/></td>
+                                    <td class="text-end"><span t-field="line.target_unit_price"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <h4>Supplier Bid Comparison</h4>
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Supplier</th>
+                                    <th>TIN</th>
+                                    <th>CPO / Bond Ref.</th>
+                                    <th class="text-end">Tech.</th>
+                                    <th class="text-end">Fin.</th>
+                                    <th class="text-end">Total Score</th>
+                                    <th class="text-end">Quoted Total</th>
+                                    <th>Result</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.bid_ids" t-as="bid">
+                                    <td><span t-field="bid.partner_id.name"/></td>
+                                    <td><span t-field="bid.tin_number"/></td>
+                                    <td><span t-field="bid.bid_bond_ref"/></td>
+                                    <td class="text-end"><span t-field="bid.technical_score"/></td>
+                                    <td class="text-end"><span t-field="bid.financial_score"/></td>
+                                    <td class="text-end"><strong><span t-field="bid.total_score"/></strong></td>
+                                    <td class="text-end"><span t-field="bid.quoted_total"/></td>
+                                    <td>
+                                        <span t-if="bid.is_winner">WINNER</span>
+                                        <span t-else="" t-field="bid.state"/>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+
+                        <div class="row mt-5">
+                            <div class="col-4">
+                                <strong>Procurement Officer</strong><br/><br/>
+                                ___________________________
+                            </div>
+                            <div class="col-4">
+                                <strong>Tender Committee Chair</strong><br/><br/>
+                                ___________________________
+                            </div>
+                            <div class="col-4">
+                                <strong>Approved By (GM)</strong><br/><br/>
+                                ___________________________
+                            </div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

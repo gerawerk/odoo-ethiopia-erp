@@ -120,6 +120,12 @@ class EtTender(models.Model):
     def action_draft(self):
         self.write({'state': 'draft'})
 
+    def action_print_bid_comparison(self):
+        self.ensure_one()
+        return self.env.ref(
+            'l10n_et_purchase_tender.action_report_et_bid_comparison'
+        ).report_action(self)
+
 
 class EtTenderLine(models.Model):
     _name = 'et.tender.line'

@@ -25,6 +25,7 @@
                     <button name="action_publish" string="Publish Tender" type="object" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_start_evaluation" string="Start Evaluation" type="object" class="btn-primary" invisible="state != 'open'"/>
                     <button name="action_award" string="Award &amp; Create PO" type="object" class="btn-success" invisible="state != 'evaluation'"/>
+                    <button name="action_print_bid_comparison" string="Print Comparison Matrix" type="object" class="btn-secondary"/>
                     <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state not in ('draft', 'open', 'evaluation')"/>
                     <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,open,evaluation,awarded"/>
