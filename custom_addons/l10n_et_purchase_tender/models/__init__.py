@@ -2,3 +2,4 @@
 
 from . import et_purchase_requisition
 from . import et_tender
+from . import purchase_order
