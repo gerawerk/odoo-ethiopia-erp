@@ -2,3 +2,4 @@
 
 from . import fleet_vehicle
 from . import et_fuel_coupon
+from . import et_vehicle_trip
