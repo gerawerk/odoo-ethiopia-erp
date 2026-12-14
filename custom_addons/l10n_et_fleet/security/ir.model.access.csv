@@ -1,0 +1,2 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_et_fuel_coupon_user,et.fuel.coupon.user,model_et_fuel_coupon,fleet.fleet_group_user,1,1,1,1
