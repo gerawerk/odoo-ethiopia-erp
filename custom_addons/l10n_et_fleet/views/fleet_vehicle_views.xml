@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="fleet_vehicle_view_form_et_fleet" model="ir.ui.view">
+        <field name="name">fleet.vehicle.form.et.fleet</field>
+        <field name="model">fleet.vehicle</field>
+        <field name="inherit_id" ref="fleet.fleet_vehicle_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='license_plate']" position="after">
+                <field name="et_plate_code"/>
+                <field name="et_libre_number"/>
+                <field name="et_bolo_expiry_date"/>
+                <field name="et_insurance_expiry_date"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

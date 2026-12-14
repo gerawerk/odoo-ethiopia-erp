@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_vehicle_trip_list" model="ir.ui.view">
+        <field name="name">et.vehicle.trip.list</field>
+        <field name="model">et.vehicle.trip</field>
+        <field name="arch" type="xml">
+            <list string="Vehicle Trip Logbook">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <field name="origin_location"/>
+                <field name="destination_location"/>
+                <field name="distance_km"/>
+                <field name="fuel_efficiency_km_per_l"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_vehicle_trip_form" model="ir.ui.view">
+        <field name="name">et.vehicle.trip.form</field>
+        <field name="model">et.vehicle.trip</field>
+        <field name="arch" type="xml">
+            <form string="Vehicle Trip Log">
+                <header>
+                    <button name="action_done" string="Complete Trip" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,done"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="vehicle_id" readonly="state != 'draft'"/>
+                            <field name="driver_id" readonly="state != 'draft'"/>
+                            <field name="fuel_coupon_id" readonly="state != 'draft'"/>
+                            <field name="origin_location" readonly="state != 'draft'"/>
+                            <field name="destination_location" readonly="state != 'draft'"/>
+                            <field name="purpose" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="ethiopian_date" readonly="state != 'draft'"/>
+                            <field name="start_odometer" readonly="state != 'draft'"/>
+                            <field name="end_odometer" readonly="state != 'draft'"/>
+                            <field name="distance_km"/>
+                            <field name="fuel_efficiency_km_per_l"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_vehicle_trip" model="ir.actions.act_window">
+        <field name="name">Trip Logbook (የጉዞ መዝገብ)</field>
+        <field name="res_model">et.vehicle.trip</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_vehicle_trip" name="Trip Logbook" parent="menu_et_fleet_root" action="action_et_vehicle_trip" sequence="20"/>
+</odoo>

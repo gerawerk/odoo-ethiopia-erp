@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_fuel_coupon_list" model="ir.ui.view">
+        <field name="name">et.fuel.coupon.list</field>
+        <field name="model">et.fuel.coupon</field>
+        <field name="arch" type="xml">
+            <list string="Fuel Coupons">
+                <field name="name"/>
+                <field name="date"/>
+                <field name="vehicle_id"/>
+                <field name="driver_id"/>
+                <field name="fuel_type"/>
+                <field name="liters"/>
+                <field name="total_amount"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_fuel_coupon_form" model="ir.ui.view">
+        <field name="name">et.fuel.coupon.form</field>
+        <field name="model">et.fuel.coupon</field>
+        <field name="arch" type="xml">
+            <form string="Ethiopian Fuel Coupon">
+                <header>
+                    <button name="action_approve" string="Approve" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_issue" string="Issue Coupon" type="object" class="btn-success" invisible="state != 'approved'"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state not in ('draft', 'approved')"/>
+                    <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,approved,issued"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="vehicle_id" readonly="state != 'draft'"/>
+                            <field name="driver_id" readonly="state != 'draft'"/>
+                            <field name="fuel_type" readonly="state != 'draft'"/>
+                            <field name="station_name" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="ethiopian_date" readonly="state != 'draft'"/>
+                            <field name="odometer_km" readonly="state != 'draft'"/>
+                            <field name="liters" readonly="state != 'draft'"/>
+                            <field name="unit_price" readonly="state != 'draft'"/>
+                            <field name="total_amount"/>
+                            <field name="approved_by_id" readonly="1" invisible="not approved_by_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_fuel_coupon" model="ir.actions.act_window">
+        <field name="name">Fuel Coupons (የነዳጅ ኩፖን)</field>
+        <field name="res_model">et.fuel.coupon</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_fleet_root" name="ET Fleet" sequence="90"/>
+    <menuitem id="menu_et_fuel_coupon" name="Fuel Coupons" parent="menu_et_fleet_root" action="action_et_fuel_coupon" sequence="10"/>
+</odoo>
