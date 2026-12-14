@@ -23,6 +23,7 @@ Ethiopian Fleet & Fuel Accountability
         'data/ir_sequence_data.xml',
         'views/fleet_vehicle_views.xml',
         'views/et_fuel_coupon_views.xml',
+        'views/et_vehicle_trip_views.xml',
     ],
     'installable': True,
     'application': True,
