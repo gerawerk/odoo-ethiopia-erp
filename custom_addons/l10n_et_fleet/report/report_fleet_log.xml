@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_et_fuel_coupon" model="ir.actions.report">
+        <field name="name">Ethiopian Fuel Coupon</field>
+        <field name="model">et.fuel.coupon</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_fleet.report_et_fuel_coupon_template</field>
+        <field name="report_file">l10n_et_fleet.report_et_fuel_coupon_template</field>
+        <field name="binding_model_id" ref="model_et_fuel_coupon"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_fuel_coupon_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Fuel Coupon (የነዳጅ ኩፖን) — <span t-field="doc.name"/></h2>
+                        <table class="table table-sm o_main_table mt-3">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Vehicle</strong></td>
+                                    <td><span t-field="doc.vehicle_id.display_name"/></td>
+                                    <td><strong>Date (GC)</strong></td>
+                                    <td><span t-field="doc.date"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Driver</strong></td>
+                                    <td><span t-field="doc.driver_id.name"/></td>
+                                    <td><strong>Date (EC)</strong></td>
+                                    <td><span t-field="doc.ethiopian_date"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Fuel Type</strong></td>
+                                    <td><span t-field="doc.fuel_type"/></td>
+                                    <td><strong>Station</strong></td>
+                                    <td><span t-field="doc.station_name"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Liters</strong></td>
+                                    <td><span t-field="doc.liters"/> L</td>
+                                    <td><strong>Odometer</strong></td>
+                                    <td><span t-field="doc.odometer_km"/> km</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Price / Liter</strong></td>
+                                    <td><span t-field="doc.unit_price"/></td>
+                                    <td><strong>Total Amount</strong></td>
+                                    <td><strong><span t-field="doc.total_amount"/></strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div class="row mt-5">
+                            <div class="col-6"><strong>Approved By:</strong> <span t-field="doc.approved_by_id.name"/></div>
+                            <div class="col-6 text-end"><strong>Driver Signature:</strong> ______________________</div>
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_et_vehicle_trip" model="ir.actions.report">
+        <field name="name">Vehicle Trip Log</field>
+        <field name="model">et.vehicle.trip</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_fleet.report_et_vehicle_trip_template</field>
+        <field name="report_file">l10n_et_fleet.report_et_vehicle_trip_template</field>
+        <field name="binding_model_id" ref="model_et_vehicle_trip"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_vehicle_trip_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Vehicle Trip Log (የጉዞ መዝገብ) — <span t-field="doc.name"/></h2>
+                        <table class="table table-sm o_main_table mt-3">
+                            <tbody>
+                                <tr>
+                                    <td><strong>Vehicle</strong></td>
+                                    <td><span t-field="doc.vehicle_id.display_name"/></td>
+                                    <td><strong>Driver</strong></td>
+                                    <td><span t-field="doc.driver_id.name"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Origin</strong></td>
+                                    <td><span t-field="doc.origin_location"/></td>
+                                    <td><strong>Destination</strong></td>
+                                    <td><span t-field="doc.destination_location"/></td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Start Odometer</strong></td>
+                                    <td><span t-field="doc.start_odometer"/> km</td>
+                                    <td><strong>End Odometer</strong></td>
+                                    <td><span t-field="doc.end_odometer"/> km</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Distance</strong></td>
+                                    <td><strong><span t-field="doc.distance_km"/> km</strong></td>
+                                    <td><strong>Efficiency</strong></td>
+                                    <td><strong><span t-field="doc.fuel_efficiency_km_per_l"/> km/L</strong></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

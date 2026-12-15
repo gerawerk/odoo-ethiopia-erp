@@ -80,3 +80,7 @@ class EtFuelCoupon(models.Model):
 
     def action_draft(self):
         self.write({'state': 'draft'})
+
+    def action_print_coupon(self):
+        self.ensure_one()
+        return self.env.ref('l10n_et_fleet.action_report_et_fuel_coupon').report_action(self)

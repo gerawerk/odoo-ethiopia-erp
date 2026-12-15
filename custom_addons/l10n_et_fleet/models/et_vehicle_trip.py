@@ -80,3 +80,7 @@ class EtVehicleTrip(models.Model):
 
     def action_draft(self):
         self.write({'state': 'draft'})
+
+    def action_print_trip(self):
+        self.ensure_one()
+        return self.env.ref('l10n_et_fleet.action_report_et_vehicle_trip').report_action(self)
