@@ -6,7 +6,7 @@ This repository houses a modular suite of Ethiopian business modules complying w
 
 ---
 
-## 📦 Planned & Active Modules (The 5-Module Suite)
+## 📦 Active Modules (The 8-Module Ethiopian ERP Suite)
 
 | Module | Name | Purpose | Status |
 | :--- | :--- | :--- | :---: |
