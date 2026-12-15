@@ -25,6 +25,7 @@
             <form string="Vehicle Trip Log">
                 <header>
                     <button name="action_done" string="Complete Trip" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_print_trip" string="Print Trip Log" type="object" class="btn-secondary"/>
                     <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state != 'draft'"/>
                     <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,done"/>

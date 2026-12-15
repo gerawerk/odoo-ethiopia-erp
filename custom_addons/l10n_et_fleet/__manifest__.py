@@ -21,6 +21,7 @@ Ethiopian Fleet & Fuel Accountability
         'security/ir.model.access.csv',
         'security/ir_rule.xml',
         'data/ir_sequence_data.xml',
+        'report/report_fleet_log.xml',
         'views/fleet_vehicle_views.xml',
         'views/et_fuel_coupon_views.xml',
         'views/et_vehicle_trip_views.xml',
