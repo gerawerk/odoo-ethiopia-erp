@@ -21,7 +21,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Compile Python modules
+      - name: Compile Python modules & tests
         run: python -m compileall -q custom_addons
 
       - name: Validate XML files
