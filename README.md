@@ -17,6 +17,7 @@ This repository houses a modular suite of Ethiopian business modules complying w
 | **`l10n_et_hr_payroll`** | Ethiopian Payroll & PIT | Employment Income Tax progressive brackets (0% - 35%), 7% employee + 11% employer pension (18% total), overtime, and payslips. | 🚀 Active |
 | **`l10n_et_inventory`** | Ethiopian Store Documents | Goods Receiving Note (GRN), Store Issue Voucher (SIV), Store Return Voucher (SRV), and bin card controls. | 🚀 Active |
 | **`l10n_et_purchase_tender`** | Ethiopian Procurement & Tenders | Purchase Requisitions (PRQ), Open/Restricted Tenders, Bid Bond/CPO & scoring, Bid Matrix PDF, and PO-to-GRN handoff. | 🚀 Active |
+| **`l10n_et_fleet`** | Ethiopian Fleet & Fuel | Bolo/Insurance tracking, Fuel Coupons (FUEL/YYYY/), Trip Logbook (TRIP/YYYY/), km/L efficiency, and QWeb PDFs. | 🚀 Active |
 
 ---
 
@@ -53,12 +54,14 @@ Access the system at **`http://localhost:8069`**.
 │   ├── l10n_et_reports/      # Monthly MOR VAT & WHT Reports (CSV & PDF)
 │   ├── l10n_et_hr_payroll/   # Payroll, PIT (0-35%) & 18% Pension
 │   ├── l10n_et_inventory/    # Store Issue & Goods Receiving (SIV / GRN)
-│   └── l10n_et_purchase_tender/ # Procurement, Tenders, Bid Scoring & GRN Handoff
+│   ├── l10n_et_purchase_tender/ # Procurement, Tenders, Bid Scoring & GRN Handoff
+│   └── l10n_et_fleet/           # Fleet, Fuel Coupons & Vehicle Trip Logbook
 ├── docs/
 │   ├── ethiopian_accounting_plan.md        # Phase 1 roadmap
 │   ├── ethiopian_accounting_phase2_plan.md # Phase 2 statutory reporting roadmap
 │   ├── ethiopian_payroll_plan.md           # Ethiopian Payroll roadmap
-│   └── ethiopian_procurement_plan.md       # Ethiopian Procurement & Tender roadmap
+│   ├── ethiopian_procurement_plan.md       # Ethiopian Procurement & Tender roadmap
+│   └── ethiopian_fleet_plan.md             # Ethiopian Fleet & Fuel roadmap
 ├── docker-compose.yml        # PostgreSQL 16 container setup
 ├── odoo.conf                 # Odoo server configuration
 ├── run.sh                    # Startup runner script (symlinked to ./run)
