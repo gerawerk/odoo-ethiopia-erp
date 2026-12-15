@@ -41,6 +41,11 @@ class TestEtFleet(TransactionCase):
         self.assertEqual(trip.state, 'done')
         self.assertTrue(trip.name.startswith('TRIP/'))
 
+        coupon_pdf = coupon.action_print_coupon()
+        self.assertEqual(coupon_pdf['report_name'], 'l10n_et_fleet.report_et_fuel_coupon_template')
+        trip_pdf = trip.action_print_trip()
+        self.assertEqual(trip_pdf['report_name'], 'l10n_et_fleet.report_et_vehicle_trip_template')
+
         bad_trip = self.env['et.vehicle.trip'].create({
             'vehicle_id': vehicle.id,
             'origin_location': 'Adama',
