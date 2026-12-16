@@ -42,6 +42,11 @@ sudo docker compose up -d
 ```
 Access the system at **`http://localhost:8069`**.
 
+### 3. Run Unit Tests (All 8 Modules)
+```bash
+./scripts/run_tests.sh
+```
+
 ---
 
 ## 📁 Repository Structure
