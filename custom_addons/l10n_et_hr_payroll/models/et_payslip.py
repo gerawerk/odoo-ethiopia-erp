@@ -40,7 +40,7 @@ class EtPayslipRun(models.Model):
     )
     date_start = fields.Date(string='Date From', required=True)
     date_end = fields.Date(string='Date To', required=True)
-    ethiopian_period = fields.Char(string='Ethiopian Period (EC)', placeholder='e.g. Hidar 2019 EC')
+    ethiopian_period = fields.Char(string='Ethiopian Period (EC)')
     payslip_ids = fields.One2many('et.payslip', 'payslip_run_id', string='Payslips')
     state = fields.Selection(
         [('draft', 'Draft'), ('confirmed', 'Confirmed'), ('paid', 'Paid')],
