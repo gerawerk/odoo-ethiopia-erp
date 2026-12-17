@@ -1,5 +1,8 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+from datetime import timedelta
+
+from odoo import fields
 from odoo.exceptions import UserError
 from odoo.tests.common import TransactionCase
 
@@ -55,3 +58,21 @@ class TestEtFleet(TransactionCase):
         })
         with self.assertRaises(UserError):
             bad_trip.action_done()
+
+    def test_vehicle_bolo_and_insurance_compliance_status(self):
+        today = fields.Date.today()
+        brand = self.env['fleet.vehicle.model.brand'].create({'name': 'Isuzu'})
+        model = self.env['fleet.vehicle.model'].create({'name': 'NPR', 'brand_id': brand.id})
+        vehicle = self.env['fleet.vehicle'].create({
+            'model_id': model.id,
+            'license_plate': 'ET-3-B99887',
+            'et_bolo_expiry_date': today + timedelta(days=90),
+            'et_insurance_expiry_date': today + timedelta(days=15),
+        })
+        self.assertEqual(vehicle.et_compliance_status, 'expiring_soon')
+
+        vehicle.et_insurance_expiry_date = today - timedelta(days=1)
+        self.assertEqual(vehicle.et_compliance_status, 'expired')
+
+        vehicle.et_insurance_expiry_date = today + timedelta(days=60)
+        self.assertEqual(vehicle.et_compliance_status, 'valid')
