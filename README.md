@@ -42,10 +42,12 @@ sudo docker compose up -d
 ```
 Access the system at **`http://localhost:8069`**.
 
-### 3. Run Unit Tests (All 8 Modules)
+### 3. Upgrade All 8 Modules & Run Unit Tests
 ```bash
+./scripts/upgrade_all.sh test
 ./scripts/run_tests.sh
 ```
+See [docs/deployment_guide.md](docs/deployment_guide.md) for production setup and module dependency order.
 
 ---
 
