@@ -10,6 +10,10 @@
                 <field name="et_libre_number"/>
                 <field name="et_bolo_expiry_date"/>
                 <field name="et_insurance_expiry_date"/>
+                <field name="et_compliance_status" widget="badge"
+                       decoration-success="et_compliance_status == 'valid'"
+                       decoration-warning="et_compliance_status == 'expiring_soon'"
+                       decoration-danger="et_compliance_status == 'expired'"/>
             </xpath>
         </field>
     </record>
