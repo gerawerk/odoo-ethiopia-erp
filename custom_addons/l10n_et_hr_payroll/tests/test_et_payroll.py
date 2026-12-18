@@ -167,3 +167,30 @@ class TestEthiopianPayroll(TransactionCase):
         self.assertIn('700.00', pension_csv)
         self.assertIn('1100.00', pension_csv)
         self.assertIn('1800.00', pension_csv)
+
+    def test_payslip_batch_totals_and_mark_paid_all(self):
+        emp = self.env['hr.employee'].create({'name': 'Kenenisa Bekele'})
+        self.env['hr.contract'].create({
+            'name': 'Kenenisa Contract',
+            'employee_id': emp.id,
+            'wage': 10000.0,
+            'et_pension_applicable': True,
+            'state': 'open',
+            'date_start': date(2026, 1, 1),
+        })
+        batch = self.env['et.payslip.run'].create({
+            'name': 'Payroll Dec 2026',
+            'date_start': date(2026, 12, 1),
+            'date_end': date(2026, 12, 31),
+            'ethiopian_period': 'Tahsas 2019 EC',
+        })
+        batch.action_generate_payslips()
+        self.assertTrue(batch.payslip_ids)
+        self.assertGreaterEqual(batch.total_gross, 10000.0)
+        self.assertGreaterEqual(batch.total_pension, 1800.0)
+
+        batch.action_confirm_all()
+        self.assertEqual(batch.state, 'confirmed')
+        batch.action_mark_paid_all()
+        self.assertEqual(batch.state, 'paid')
+        self.assertTrue(all(s.state == 'paid' for s in batch.payslip_ids))
