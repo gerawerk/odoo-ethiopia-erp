@@ -100,6 +100,10 @@
                 <field name="date_start"/>
                 <field name="date_end"/>
                 <field name="ethiopian_period"/>
+                <field name="total_gross"/>
+                <field name="total_paye"/>
+                <field name="total_pension"/>
+                <field name="total_net_pay"/>
                 <field name="state" widget="badge"/>
             </list>
         </field>
@@ -113,6 +117,7 @@
                 <header>
                     <button name="action_generate_payslips" string="Generate Payslips" type="object" class="btn-primary" invisible="state != 'draft'"/>
                     <button name="action_confirm_all" string="Confirm All" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_mark_paid_all" string="Mark All Paid" type="object" class="btn-success" invisible="state != 'confirmed'"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,confirmed,paid"/>
                 </header>
                 <sheet>
@@ -127,6 +132,10 @@
                         <group>
                             <field name="date_start"/>
                             <field name="date_end"/>
+                            <field name="total_gross"/>
+                            <field name="total_paye"/>
+                            <field name="total_pension"/>
+                            <field name="total_net_pay"/>
                         </group>
                     </group>
                     <field name="payslip_ids"/>

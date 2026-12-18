@@ -41,13 +41,36 @@ class EtPayslipRun(models.Model):
     date_start = fields.Date(string='Date From', required=True)
     date_end = fields.Date(string='Date To', required=True)
     ethiopian_period = fields.Char(string='Ethiopian Period (EC)')
+    currency_id = fields.Many2one(related='company_id.currency_id', readonly=True)
     payslip_ids = fields.One2many('et.payslip', 'payslip_run_id', string='Payslips')
+    total_gross = fields.Monetary(string='Total Gross', compute='_compute_batch_totals', store=True)
+    total_paye = fields.Monetary(string='Total PAYE', compute='_compute_batch_totals', store=True)
+    total_pension = fields.Monetary(string='Total Pension (18%)', compute='_compute_batch_totals', store=True)
+    total_net_pay = fields.Monetary(string='Total Net Pay', compute='_compute_batch_totals', store=True)
     state = fields.Selection(
         [('draft', 'Draft'), ('confirmed', 'Confirmed'), ('paid', 'Paid')],
         string='Status',
         default='draft',
         required=True,
     )
+
+    @api.depends(
+        'payslip_ids.gross_pay',
+        'payslip_ids.income_tax',
+        'payslip_ids.pension_employee',
+        'payslip_ids.pension_employer',
+        'payslip_ids.net_pay',
+    )
+    def _compute_batch_totals(self):
+        for batch in self:
+            slips = batch.payslip_ids
+            batch.total_gross = round(sum(slips.mapped('gross_pay')), 2)
+            batch.total_paye = round(sum(slips.mapped('income_tax')), 2)
+            batch.total_pension = round(
+                sum(slips.mapped('pension_employee')) + sum(slips.mapped('pension_employer')),
+                2,
+            )
+            batch.total_net_pay = round(sum(slips.mapped('net_pay')), 2)
 
     def action_generate_payslips(self):
         self.ensure_one()
@@ -78,6 +101,11 @@ class EtPayslipRun(models.Model):
         self.ensure_one()
         self.payslip_ids.filtered(lambda s: s.state == 'draft').action_confirm()
         self.state = 'confirmed'
+
+    def action_mark_paid_all(self):
+        self.ensure_one()
+        self.payslip_ids.filtered(lambda s: s.state == 'confirmed').action_paid()
+        self.state = 'paid'
 
 
 class EtPayslip(models.Model):
