@@ -28,6 +28,7 @@
                         </p>
 
                         <t t-set="lines" t-value="doc._get_report_lines()"/>
+                        <t t-set="totals" t-value="doc._get_report_totals(lines)"/>
                         <table class="table table-sm o_main_table">
                             <thead>
                                 <tr>
@@ -47,6 +48,14 @@
                                     <td class="text-end"><span t-esc="'%.2f' % line['balance']"/></td>
                                 </tr>
                             </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="2">Total</td>
+                                    <td class="text-end"><span t-esc="'%.2f' % totals['debit']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % totals['credit']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % totals['balance']"/></td>
+                                </tr>
+                            </tfoot>
                         </table>
                     </div>
                 </t>

@@ -115,6 +115,15 @@ class EtFinancialStatementWizard(models.TransientModel):
         lines.sort(key=lambda item: item['code'])
         return lines
 
+    def _get_report_totals(self, lines=None):
+        self.ensure_one()
+        rows = lines if lines is not None else self._get_report_lines()
+        return {
+            'debit': round(sum(r['debit'] for r in rows), 2),
+            'credit': round(sum(r['credit'] for r in rows), 2),
+            'balance': round(sum(r['balance'] for r in rows), 2),
+        }
+
     def action_print_pdf(self):
         self.ensure_one()
         return self.env.ref(

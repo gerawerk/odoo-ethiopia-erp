@@ -68,3 +68,16 @@ class TestEtFinancialStatements(TransactionCase):
         self.assertTrue(wiz.date_to)
         self.assertLess(wiz.date_from, wiz.date_to)
         self.assertIn('EFY 2019', wiz.ethiopian_fiscal_year)
+
+    def test_report_totals_summary(self):
+        wiz = self.env['l10n_et.financial.statement.wizard'].new({
+            'statement_type': 'trial_balance',
+        })
+        sample_lines = [
+            {'code': '1010', 'name': 'Cash', 'debit': 5000.0, 'credit': 0.0, 'balance': 5000.0},
+            {'code': '4010', 'name': 'Revenue', 'debit': 0.0, 'credit': 5000.0, 'balance': -5000.0},
+        ]
+        totals = wiz._get_report_totals(sample_lines)
+        self.assertAlmostEqual(totals['debit'], 5000.0)
+        self.assertAlmostEqual(totals['credit'], 5000.0)
+        self.assertAlmostEqual(totals['balance'], 0.0)
