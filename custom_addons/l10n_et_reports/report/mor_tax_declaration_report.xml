@@ -27,6 +27,7 @@
                         </p>
 
                         <t t-set="moves" t-value="doc._get_moves()"/>
+                        <t t-set="summary" t-value="doc._get_mor_summary(moves)"/>
                         <table class="table table-sm o_main_table">
                             <thead>
                                 <tr>
@@ -50,7 +51,21 @@
                                     <td class="text-end"><span t-field="move.amount_total"/></td>
                                 </tr>
                             </tbody>
+                            <tfoot>
+                                <tr class="fw-bold">
+                                    <td colspan="4">Total</td>
+                                    <td class="text-end"><span t-esc="'%.2f' % summary['total_untaxed']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % summary['total_tax']"/></td>
+                                    <td class="text-end"><span t-esc="'%.2f' % summary['total_amount']"/></td>
+                                </tr>
+                            </tfoot>
                         </table>
+
+                        <div class="mt-3" t-if="doc.report_type == 'vat'">
+                            <strong>Output VAT:</strong> <span t-esc="'%.2f' % summary['output_vat']"/> |
+                            <strong>Input VAT:</strong> <span t-esc="'%.2f' % summary['input_vat']"/> |
+                            <strong>Net VAT Payable:</strong> <span t-esc="'%.2f' % summary['net_vat_payable']"/>
+                        </div>
                     </div>
                 </t>
             </t>
