@@ -59,6 +59,28 @@ class MorTaxDeclarationWizard(models.TransientModel):
             'l10n_et_reports.action_report_mor_tax_declaration'
         ).report_action(self)
 
+    def _get_mor_summary(self, moves=None):
+        self.ensure_one()
+        records = moves if moves is not None else self._get_moves()
+        output_vat = sum(
+            m.amount_tax if m.move_type == 'out_invoice' else -m.amount_tax
+            for m in records
+            if m.move_type in ('out_invoice', 'out_refund')
+        )
+        input_vat = sum(
+            m.amount_tax if m.move_type == 'in_invoice' else -m.amount_tax
+            for m in records
+            if m.move_type in ('in_invoice', 'in_refund')
+        )
+        return {
+            'output_vat': round(output_vat, 2),
+            'input_vat': round(input_vat, 2),
+            'net_vat_payable': round(output_vat - input_vat, 2),
+            'total_untaxed': round(sum(records.mapped('amount_untaxed')), 2),
+            'total_tax': round(sum(records.mapped('amount_tax')), 2),
+            'total_amount': round(sum(records.mapped('amount_total')), 2),
+        }
+
     def action_export_csv(self):
         self.ensure_one()
         moves = self._get_moves()
