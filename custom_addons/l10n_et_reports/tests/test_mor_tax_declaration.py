@@ -25,3 +25,12 @@ class TestMorTaxDeclarationWizard(TransactionCase):
             pdf_action['report_name'],
             'l10n_et_reports.report_mor_tax_declaration',
         )
+
+        summary = wizard._get_mor_summary()
+        self.assertIn('output_vat', summary)
+        self.assertIn('input_vat', summary)
+        self.assertIn('net_vat_payable', summary)
+        self.assertAlmostEqual(
+            summary['net_vat_payable'],
+            round(summary['output_vat'] - summary['input_vat'], 2),
+        )
