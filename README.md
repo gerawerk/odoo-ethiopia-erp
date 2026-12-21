@@ -2,7 +2,7 @@
 
 A comprehensive, enterprise-grade **Ethiopian ERP Localization & Business Suite** built for Odoo 18.0. 
 
-This repository houses a modular suite of Ethiopian business modules complying with the regulations of the **Ministry of Revenues (MOR)**, the **Accounting & Auditing Board of Ethiopia (AABE)**, and the **Federal Income Tax Proclamation No. 979/2016**.
+This repository houses an 8-module suite of Ethiopian business modules complying with the regulations of the **Ministry of Revenues (MOR)**, the **Accounting & Auditing Board of Ethiopia (AABE)**, and the **Federal Income Tax Proclamation No. 979/2016** — with automated CI validation, `TransactionCase` test suites, and multi-company `ir.rule` isolation across every module.
 
 ---
 
