@@ -69,6 +69,7 @@ See [docs/deployment_guide.md](docs/deployment_guide.md) for production setup an
 │   ├── ethiopian_payroll_plan.md           # Ethiopian Payroll roadmap
 │   ├── ethiopian_procurement_plan.md       # Ethiopian Procurement & Tender roadmap
 │   └── ethiopian_fleet_plan.md             # Ethiopian Fleet & Fuel roadmap
+│   └── phase4_30day_plan.md                # Phase 4 30-day expansion roadmap
 ├── docker-compose.yml        # PostgreSQL 16 container setup
 ├── odoo.conf                 # Odoo server configuration
 ├── run.sh                    # Startup runner script (symlinked to ./run)

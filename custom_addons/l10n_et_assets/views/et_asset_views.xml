@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_asset_list" model="ir.ui.view">
+        <field name="name">et.asset.list</field>
+        <field name="model">et.asset</field>
+        <field name="arch" type="xml">
+            <list string="Ethiopian Fixed Assets">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="category_id"/>
+                <field name="acquisition_date"/>
+                <field name="acquisition_cost"/>
+                <field name="accumulated_depreciation"/>
+                <field name="book_value"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_asset_form" model="ir.ui.view">
+        <field name="name">et.asset.form</field>
+        <field name="model">et.asset</field>
+        <field name="arch" type="xml">
+            <form string="Ethiopian Fixed Asset">
+                <header>
+                    <button name="action_compute_depreciation" string="Compute Schedule" type="object" class="btn-secondary" invisible="state == 'disposed'"/>
+                    <button name="action_validate" string="Confirm &amp; Activate" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,running,disposed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="code" readonly="1"/></h1>
+                        <h3><field name="name" placeholder="Asset Name..." readonly="state != 'draft'"/></h3>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="category_id" readonly="state != 'draft'"/>
+                            <field name="acquisition_date" readonly="state != 'draft'"/>
+                            <field name="ethiopian_acquisition_date" readonly="state != 'draft'"/>
+                            <field name="schedule_years" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="acquisition_cost" readonly="state != 'draft'"/>
+                            <field name="salvage_value" readonly="state != 'draft'"/>
+                            <field name="business_use_pct" readonly="state != 'draft'"/>
+                            <field name="depreciable_base"/>
+                            <field name="accumulated_depreciation"/>
+                            <field name="book_value"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Depreciation Schedule">
+                            <field name="depreciation_line_ids" readonly="1">
+                                <list>
+                                    <field name="sequence"/>
+                                    <field name="depreciation_date"/>
+                                    <field name="amount"/>
+                                    <field name="accumulated_amount"/>
+                                    <field name="remaining_value"/>
+                                    <field name="move_id"/>
+                                    <field name="state" widget="badge"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_asset" model="ir.actions.act_window">
+        <field name="name">Fixed Assets Register</field>
+        <field name="res_model">et.asset</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_asset_register" name="Fixed Assets" parent="menu_et_assets_root" action="action_et_asset" sequence="10"/>
+</odoo>
