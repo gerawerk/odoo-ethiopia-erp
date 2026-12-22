@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="et_asset_cat_buildings" model="et.asset.category">
+        <field name="name">Buildings &amp; Structural Improvements (5% SL)</field>
+        <field name="code">ET-BLDG</field>
+        <field name="depreciation_method">straight_line</field>
+        <field name="annual_rate">5.0</field>
+        <field name="is_building" eval="True"/>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="et_asset_cat_greenhouses" model="et.asset.category">
+        <field name="name">Greenhouses (10% SL)</field>
+        <field name="code">ET-GRNH</field>
+        <field name="depreciation_method">straight_line</field>
+        <field name="annual_rate">10.0</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="et_asset_cat_computers" model="et.asset.category">
+        <field name="name">Computers, Software &amp; Data Storage (25% DV)</field>
+        <field name="code">ET-COMP</field>
+        <field name="depreciation_method">diminishing</field>
+        <field name="annual_rate">25.0</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="et_asset_cat_mining" model="et.asset.category">
+        <field name="name">Mining &amp; Petroleum Assets (30% DV)</field>
+        <field name="code">ET-MINE</field>
+        <field name="depreciation_method">diminishing</field>
+        <field name="annual_rate">30.0</field>
+        <field name="company_id" eval="False"/>
+    </record>
+
+    <record id="et_asset_cat_general" model="et.asset.category">
+        <field name="name">Other Depreciable Assets — Vehicles &amp; Machinery (20% DV)</field>
+        <field name="code">ET-GEN</field>
+        <field name="depreciation_method">diminishing</field>
+        <field name="annual_rate">20.0</field>
+        <field name="company_id" eval="False"/>
+    </record>
+</odoo>
