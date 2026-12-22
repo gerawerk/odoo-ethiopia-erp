@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_asset_category_list" model="ir.ui.view">
+        <field name="name">et.asset.category.list</field>
+        <field name="model">et.asset.category</field>
+        <field name="arch" type="xml">
+            <list string="Ethiopian Asset Categories">
+                <field name="code"/>
+                <field name="name"/>
+                <field name="depreciation_method"/>
+                <field name="annual_rate"/>
+                <field name="is_building"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_asset_category_form" model="ir.ui.view">
+        <field name="name">et.asset.category.form</field>
+        <field name="model">et.asset.category</field>
+        <field name="arch" type="xml">
+            <form string="Ethiopian Asset Category">
+                <sheet>
+                    <group>
+                        <group string="Statutory Classification">
+                            <field name="name"/>
+                            <field name="code"/>
+                            <field name="depreciation_method"/>
+                            <field name="annual_rate"/>
+                            <field name="is_building"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group string="Accounting Mapping">
+                            <field name="asset_account_id"/>
+                            <field name="depreciation_account_id"/>
+                            <field name="expense_account_id"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_asset_category" model="ir.actions.act_window">
+        <field name="name">Asset Categories (Reg. 410/2017)</field>
+        <field name="res_model">et.asset.category</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_assets_root" name="ET Assets" sequence="91"/>
+    <menuitem id="menu_et_asset_category" name="Asset Categories" parent="menu_et_assets_root" action="action_et_asset_category" sequence="30"/>
+</odoo>
