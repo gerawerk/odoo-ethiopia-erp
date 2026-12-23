@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_asset_pool_list" model="ir.ui.view">
+        <field name="name">et.asset.pool.list</field>
+        <field name="model">et.asset.pool</field>
+        <field name="arch" type="xml">
+            <list string="Diminishing-Value Asset Pools">
+                <field name="name"/>
+                <field name="fiscal_year"/>
+                <field name="category_id"/>
+                <field name="annual_rate"/>
+                <field name="depreciable_pool_base"/>
+                <field name="depreciation_amount"/>
+                <field name="closing_balance"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_asset_pool_form" model="ir.ui.view">
+        <field name="name">et.asset.pool.form</field>
+        <field name="model">et.asset.pool</field>
+        <field name="arch" type="xml">
+            <form string="Ethiopian Asset Pool">
+                <header>
+                    <button name="action_close_pool" string="Close Fiscal Year Pool" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,closed"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="state != 'draft'"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="fiscal_year" readonly="state != 'draft'"/>
+                            <field name="category_id" readonly="state != 'draft'"/>
+                            <field name="annual_rate"/>
+                            <field name="company_id" groups="base.group_multi_company" readonly="state != 'draft'"/>
+                        </group>
+                        <group>
+                            <field name="opening_balance" readonly="state != 'draft'"/>
+                            <field name="additions_amount" readonly="state != 'draft'"/>
+                            <field name="disposals_proceeds" readonly="state != 'draft'"/>
+                            <field name="depreciable_pool_base"/>
+                            <field name="depreciation_amount"/>
+                            <field name="closing_balance"/>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_asset_pool" model="ir.actions.act_window">
+        <field name="name">Asset Pools (Reg. 410/2017)</field>
+        <field name="res_model">et.asset.pool</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_asset_pool" name="Asset Pools" parent="menu_et_assets_root" action="action_et_asset_pool" sequence="20"/>
+</odoo>
