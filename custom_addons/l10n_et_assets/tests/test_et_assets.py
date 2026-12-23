@@ -48,3 +48,19 @@ class TestEtAssets(TransactionCase):
         laptop.action_validate()
         self.assertAlmostEqual(laptop.depreciation_line_ids[0].amount, 25000.0)  # 25% of 100,000
         self.assertAlmostEqual(laptop.depreciation_line_ids[1].amount, 18750.0)  # 25% of 75,000
+
+    def test_asset_disposal_gain_and_loss(self):
+        comp_cat = self.env.ref('l10n_et_assets.et_asset_cat_computers')
+        server = self.env['et.asset'].create({
+            'name': 'Rack Server',
+            'category_id': comp_cat.id,
+            'acquisition_date': date(2026, 7, 8),
+            'acquisition_cost': 200000.0,
+            'schedule_years': 2,
+        })
+        server.action_validate()
+        server.disposal_proceeds = 220000.0
+        server.action_dispose()
+        self.assertEqual(server.state, 'disposed')
+        self.assertAlmostEqual(server.disposal_gain_loss, 20000.0)
+        self.assertFalse(server.depreciation_line_ids.filtered(lambda l: l.state == 'draft'))
