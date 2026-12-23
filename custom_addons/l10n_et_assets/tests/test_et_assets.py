@@ -64,3 +64,32 @@ class TestEtAssets(TransactionCase):
         self.assertEqual(server.state, 'disposed')
         self.assertAlmostEqual(server.disposal_gain_loss, 20000.0)
         self.assertFalse(server.depreciation_line_ids.filtered(lambda l: l.state == 'draft'))
+
+    def test_diminishing_value_asset_pool_calculation(self):
+        bldg_cat = self.env.ref('l10n_et_assets.et_asset_cat_buildings')
+        with self.assertRaises(ValidationError):
+            self.env['et.asset.pool'].create({
+                'name': 'Invalid Building Pool',
+                'category_id': bldg_cat.id,
+            })
+
+        comp_cat = self.env.ref('l10n_et_assets.et_asset_cat_computers')
+        pool = self.env['et.asset.pool'].create({
+            'name': 'Computers Pool 2019',
+            'fiscal_year': 'EFY 2019',
+            'category_id': comp_cat.id,
+            'opening_balance': 100000.0,
+        })
+        self.env['et.asset'].create({
+            'name': 'New Laptop Batch',
+            'category_id': comp_cat.id,
+            'pool_id': pool.id,
+            'acquisition_cost': 60000.0,
+        })
+        pool.action_refresh_from_assets()
+        # Base = 100,000 + 60,000 = 160,000; 25% dep = 40,000; closing = 120,000
+        self.assertAlmostEqual(pool.depreciable_pool_base, 160000.0)
+        self.assertAlmostEqual(pool.depreciation_amount, 40000.0)
+        self.assertAlmostEqual(pool.closing_balance, 120000.0)
+        pool.action_close_pool()
+        self.assertEqual(pool.state, 'closed')
