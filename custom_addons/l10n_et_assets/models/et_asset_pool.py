@@ -29,6 +29,7 @@ class EtAssetPool(models.Model):
     opening_balance = fields.Monetary(string='Opening Pool WDV', default=0.0)
     additions_amount = fields.Monetary(string='Additions in Year', default=0.0)
     disposals_proceeds = fields.Monetary(string='Disposal Proceeds', default=0.0)
+    asset_ids = fields.One2many('et.asset', 'pool_id', string='Pooled Assets')
 
     depreciable_pool_base = fields.Monetary(
         string='Depreciable Pool Base',
@@ -66,6 +67,17 @@ class EtAssetPool(models.Model):
             pool.depreciable_pool_base = base
             pool.depreciation_amount = dep
             pool.closing_balance = round(base - dep, 2)
+
+    def action_refresh_from_assets(self):
+        for pool in self:
+            if pool.state != 'draft':
+                raise UserError(_('Cannot refresh a closed pool.'))
+            active_additions = sum(pool.asset_ids.filtered(lambda a: a.state in ('draft', 'running')).mapped('acquisition_cost'))
+            disposed_proceeds = sum(pool.asset_ids.filtered(lambda a: a.state == 'disposed').mapped('disposal_proceeds'))
+            pool.write({
+                'additions_amount': round(active_additions, 2),
+                'disposals_proceeds': round(disposed_proceeds, 2),
+            })
 
     def action_close_pool(self):
         for pool in self:

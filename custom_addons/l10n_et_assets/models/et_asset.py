@@ -14,6 +14,7 @@ class EtAsset(models.Model):
     name = fields.Char(string='Asset Name', required=True)
     code = fields.Char(string='Asset Tag', required=True, copy=False, default='Draft')
     category_id = fields.Many2one('et.asset.category', string='Asset Category', required=True)
+    pool_id = fields.Many2one('et.asset.pool', string='Asset Pool')
     company_id = fields.Many2one(
         'res.company',
         string='Company',
