@@ -14,6 +14,7 @@ class EtAsset(models.Model):
     name = fields.Char(string='Asset Name', required=True)
     code = fields.Char(string='Asset Tag', required=True, copy=False, default='Draft')
     category_id = fields.Many2one('et.asset.category', string='Asset Category', required=True)
+    pool_id = fields.Many2one('et.asset.pool', string='Asset Pool')
     company_id = fields.Many2one(
         'res.company',
         string='Company',
@@ -50,6 +51,13 @@ class EtAsset(models.Model):
         'et.asset.depreciation.line',
         'asset_id',
         string='Depreciation Schedule',
+    )
+    disposal_date = fields.Date(string='Disposal Date')
+    disposal_proceeds = fields.Monetary(string='Disposal Proceeds', default=0.0)
+    disposal_gain_loss = fields.Monetary(
+        string='Disposal Gain / (Loss)',
+        compute='_compute_disposal_gain_loss',
+        store=True,
     )
     state = fields.Selection(
         [
@@ -88,6 +96,14 @@ class EtAsset(models.Model):
             asset.depreciable_base = base
             asset.accumulated_depreciation = posted_dep
             asset.book_value = max(0.0, round(eligible_cost - posted_dep, 2))
+
+    @api.depends('disposal_proceeds', 'book_value', 'state')
+    def _compute_disposal_gain_loss(self):
+        for asset in self:
+            if asset.state == 'disposed' or asset.disposal_proceeds:
+                asset.disposal_gain_loss = round(asset.disposal_proceeds - asset.book_value, 2)
+            else:
+                asset.disposal_gain_loss = 0.0
 
     def action_compute_depreciation(self):
         for asset in self:
@@ -131,6 +147,15 @@ class EtAsset(models.Model):
             if not asset.depreciation_line_ids:
                 asset.action_compute_depreciation()
             asset.state = 'running'
+
+    def action_dispose(self):
+        for asset in self:
+            if asset.state != 'running':
+                raise UserError(_('Only active assets can be disposed.'))
+            if not asset.disposal_date:
+                asset.disposal_date = fields.Date.context_today(asset)
+            asset.depreciation_line_ids.filtered(lambda l: l.state == 'draft').unlink()
+            asset.state = 'disposed'
 
 
 class EtAssetDepreciationLine(models.Model):
