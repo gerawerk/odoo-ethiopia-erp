@@ -3,3 +3,4 @@
 from . import et_asset_category
 from . import et_asset
 from . import et_asset_pool
+from . import res_config_settings

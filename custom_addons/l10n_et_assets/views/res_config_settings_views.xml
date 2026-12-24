@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_et_assets" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.et.assets</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="account.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//app[@name='account']" position="inside">
+                <block title="Ethiopian Fixed Assets" name="et_assets_setting_container">
+                    <setting string="Depreciation Journal" help="Miscellaneous journal used when posting fixed asset depreciation entries.">
+                        <field name="et_asset_journal_id"/>
+                    </setting>
+                </block>
+            </xpath>
+        </field>
+    </record>
+</odoo>

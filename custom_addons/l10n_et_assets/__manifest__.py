@@ -28,6 +28,7 @@ Federal Income Tax Proclamation No. 979/2016 (Art. 25) and Regulation No. 410/20
         'views/et_asset_category_views.xml',
         'views/et_asset_views.xml',
         'views/et_asset_pool_views.xml',
+        'views/res_config_settings_views.xml',
     ],
     'installable': True,
     'application': True,
