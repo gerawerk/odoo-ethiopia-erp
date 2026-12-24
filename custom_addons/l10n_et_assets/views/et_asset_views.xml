@@ -25,6 +25,7 @@
                 <header>
                     <button name="action_compute_depreciation" string="Compute Schedule" type="object" class="btn-secondary" invisible="state == 'disposed'"/>
                     <button name="action_validate" string="Confirm &amp; Activate" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_post_next_depreciation" string="Post Next Depreciation" type="object" class="btn-primary" invisible="state != 'running'"/>
                     <button name="action_dispose" string="Dispose Asset" type="object" class="btn-danger" invisible="state != 'running'"
                             confirm="Are you sure you want to dispose this asset and remove unposted schedule lines?"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,running,disposed"/>
