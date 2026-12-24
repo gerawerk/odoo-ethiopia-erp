@@ -178,3 +178,41 @@ class EtAssetDepreciationLine(models.Model):
         default='draft',
         required=True,
     )
+
+    def action_post_depreciation(self):
+        for line in self:
+            if line.state != 'draft':
+                raise UserError(_('Only scheduled depreciation lines can be posted.'))
+            asset = line.asset_id
+            cat = asset.category_id
+            journal = asset.company_id.et_asset_journal_id or self.env['account.journal'].search([
+                ('company_id', '=', asset.company_id.id),
+                ('type', '=', 'general'),
+            ], limit=1)
+            if not journal:
+                raise UserError(_('Please configure a Miscellaneous Journal for asset depreciation.'))
+            if not cat.expense_account_id or not cat.depreciation_account_id:
+                raise UserError(_('Please configure Depreciation Expense & Accumulated Depreciation accounts on "%s".', cat.name))
+
+            move = self.env['account.move'].create({
+                'move_type': 'entry',
+                'journal_id': journal.id,
+                'date': line.depreciation_date,
+                'ref': f'{asset.code} - Year {line.sequence}',
+                'line_ids': [
+                    (0, 0, {
+                        'name': f'{asset.name} Depreciation (Year {line.sequence})',
+                        'account_id': cat.expense_account_id.id,
+                        'debit': line.amount,
+                        'credit': 0.0,
+                    }),
+                    (0, 0, {
+                        'name': f'{asset.name} Accumulated Depreciation (Year {line.sequence})',
+                        'account_id': cat.depreciation_account_id.id,
+                        'debit': 0.0,
+                        'credit': line.amount,
+                    }),
+                ],
+            })
+            move.action_post()
+            line.write({'move_id': move.id, 'state': 'posted'})
