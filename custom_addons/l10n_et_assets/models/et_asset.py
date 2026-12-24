@@ -157,6 +157,15 @@ class EtAsset(models.Model):
             asset.depreciation_line_ids.filtered(lambda l: l.state == 'draft').unlink()
             asset.state = 'disposed'
 
+    def action_post_next_depreciation(self):
+        for asset in self:
+            if asset.state != 'running':
+                raise UserError(_('Only active assets can post depreciation.'))
+            next_line = asset.depreciation_line_ids.filtered(lambda l: l.state == 'draft')[:1]
+            if not next_line:
+                raise UserError(_('No scheduled depreciation lines left to post.'))
+            next_line.action_post_depreciation()
+
 
 class EtAssetDepreciationLine(models.Model):
     _name = 'et.asset.depreciation.line'
