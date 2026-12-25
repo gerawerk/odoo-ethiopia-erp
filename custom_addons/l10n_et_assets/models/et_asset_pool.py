@@ -84,3 +84,7 @@ class EtAssetPool(models.Model):
             if pool.state != 'draft':
                 raise UserError(_('Only draft pools can be closed.'))
             pool.state = 'closed'
+
+    def action_print_pool(self):
+        self.ensure_one()
+        return self.env.ref('l10n_et_assets.action_report_et_asset_pool').report_action(self)

@@ -3,3 +3,4 @@ access_et_asset_category_user,et.asset.category.user,model_et_asset_category,acc
 access_et_asset_user,et.asset.user,model_et_asset,account.group_account_user,1,1,1,1
 access_et_asset_dep_line_user,et.asset.depreciation.line.user,model_et_asset_depreciation_line,account.group_account_user,1,1,1,1
 access_et_asset_pool_user,et.asset.pool.user,model_et_asset_pool,account.group_account_user,1,1,1,1
+access_et_asset_mor_wizard_user,et.asset.mor.wizard.user,model_et_asset_mor_wizard,account.group_account_user,1,1,1,1
