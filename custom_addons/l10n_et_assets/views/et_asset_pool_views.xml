@@ -24,6 +24,7 @@
             <form string="Ethiopian Asset Pool">
                 <header>
                     <button name="action_close_pool" string="Close Fiscal Year Pool" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_print_pool" string="Print Pool Summary" type="object" class="btn-secondary"/>
                     <field name="state" widget="statusbar" statusbar_visible="draft,closed"/>
                 </header>
                 <sheet>
