@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_et_asset" model="ir.actions.report">
+        <field name="name">Ethiopian Fixed Asset Card</field>
+        <field name="model">et.asset</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_assets.report_et_asset_template</field>
+        <field name="report_file">l10n_et_assets.report_et_asset_template</field>
+        <field name="binding_model_id" ref="model_et_asset"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_asset_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Fixed Asset Card — <span t-field="doc.code"/> (<span t-field="doc.name"/>)</h2>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <strong>Category:</strong> <span t-field="doc.category_id.name"/><br/>
+                                <strong>Method / Rate:</strong> <span t-field="doc.category_id.depreciation_method"/> (<span t-field="doc.category_id.annual_rate"/>%)<br/>
+                                <strong>Acquisition Date (GC):</strong> <span t-field="doc.acquisition_date"/>
+                            </div>
+                            <div class="col-6">
+                                <strong>Original Cost:</strong> <span t-field="doc.acquisition_cost"/><br/>
+                                <strong>Business Use (%):</strong> <span t-field="doc.business_use_pct"/>%<br/>
+                                <strong>Net Book Value:</strong> <strong><span t-field="doc.book_value"/></strong>
+                            </div>
+                        </div>
+
+                        <table class="table table-sm o_main_table">
+                            <thead>
+                                <tr>
+                                    <th>Year #</th>
+                                    <th>Date</th>
+                                    <th class="text-end">Depreciation</th>
+                                    <th class="text-end">Cumulative</th>
+                                    <th class="text-end">Remaining</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="doc.depreciation_line_ids" t-as="line">
+                                    <td><span t-field="line.sequence"/></td>
+                                    <td><span t-field="line.depreciation_date"/></td>
+                                    <td class="text-end"><span t-field="line.amount"/></td>
+                                    <td class="text-end"><span t-field="line.accumulated_amount"/></td>
+                                    <td class="text-end"><span t-field="line.remaining_value"/></td>
+                                    <td><span t-field="line.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <record id="action_report_et_asset_pool" model="ir.actions.report">
+        <field name="name">Ethiopian Asset Pool Summary</field>
+        <field name="model">et.asset.pool</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">l10n_et_assets.report_et_asset_pool_template</field>
+        <field name="report_file">l10n_et_assets.report_et_asset_pool_template</field>
+        <field name="binding_model_id" ref="model_et_asset_pool"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_et_asset_pool_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2>Diminishing-Value Asset Pool — <span t-field="doc.name"/></h2>
+                        <p>
+                            <strong>Ethiopian Fiscal Year:</strong> <span t-field="doc.fiscal_year"/><br/>
+                            <strong>Category:</strong> <span t-field="doc.category_id.name"/> (<span t-field="doc.annual_rate"/>%)
+                        </p>
+                        <table class="table table-sm o_main_table">
+                            <tbody>
+                                <tr><td><strong>Opening Pool WDV</strong></td><td class="text-end"><span t-field="doc.opening_balance"/></td></tr>
+                                <tr><td><strong>Additions in Year</strong></td><td class="text-end"><span t-field="doc.additions_amount"/></td></tr>
+                                <tr><td><strong>Disposal Proceeds</strong></td><td class="text-end"><span t-field="doc.disposals_proceeds"/></td></tr>
+                                <tr><td><strong>Depreciable Pool Base</strong></td><td class="text-end"><strong><span t-field="doc.depreciable_pool_base"/></strong></td></tr>
+                                <tr><td><strong>Annual Pool Depreciation</strong></td><td class="text-end"><span t-field="doc.depreciation_amount"/></td></tr>
+                                <tr><td><strong>Closing Pool WDV</strong></td><td class="text-end"><strong><span t-field="doc.closing_balance"/></strong></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

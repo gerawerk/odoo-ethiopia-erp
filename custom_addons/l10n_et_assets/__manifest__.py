@@ -25,6 +25,7 @@ Federal Income Tax Proclamation No. 979/2016 (Art. 25) and Regulation No. 410/20
         'security/ir_rule.xml',
         'data/ir_sequence_data.xml',
         'data/et_asset_category_data.xml',
+        'report/report_asset_register.xml',
         'views/et_asset_category_views.xml',
         'views/et_asset_views.xml',
         'views/et_asset_pool_views.xml',
