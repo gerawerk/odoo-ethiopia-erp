@@ -1,5 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
+import base64
 from datetime import date
 
 from odoo.exceptions import ValidationError
@@ -143,3 +144,22 @@ class TestEtAssets(TransactionCase):
         })
         pool_pdf = comp_pool.action_print_pool()
         self.assertEqual(pool_pdf['report_name'], 'l10n_et_assets.report_et_asset_pool_template')
+
+    def test_mor_tax_depreciation_schedule_csv(self):
+        comp_cat = self.env.ref('l10n_et_assets.et_asset_cat_computers')
+        laptop = self.env['et.asset'].create({
+            'name': 'CSV Export Laptop',
+            'category_id': comp_cat.id,
+            'acquisition_date': date(2026, 7, 8),
+            'acquisition_cost': 80000.0,
+            'schedule_years': 2,
+        })
+        laptop.action_validate()
+
+        wiz = self.env['et.asset.mor.wizard'].create({
+            'ethiopian_fiscal_year': 'EFY 2019',
+        })
+        wiz.action_export_csv()
+        csv_text = base64.b64decode(wiz.csv_file).decode('utf-8')
+        self.assertIn('CSV Export Laptop', csv_text)
+        self.assertIn('80000.00', csv_text)
