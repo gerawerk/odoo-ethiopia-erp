@@ -166,6 +166,10 @@ class EtAsset(models.Model):
                 raise UserError(_('No scheduled depreciation lines left to post.'))
             next_line.action_post_depreciation()
 
+    def action_print_asset(self):
+        self.ensure_one()
+        return self.env.ref('l10n_et_assets.action_report_et_asset').report_action(self)
+
 
 class EtAssetDepreciationLine(models.Model):
     _name = 'et.asset.depreciation.line'
