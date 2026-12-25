@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_asset_mor_wizard_form" model="ir.ui.view">
+        <field name="name">et.asset.mor.wizard.form</field>
+        <field name="model">et.asset.mor.wizard</field>
+        <field name="arch" type="xml">
+            <form string="MOR Tax Depreciation Schedule">
+                <group>
+                    <field name="company_id" groups="base.group_multi_company"/>
+                    <field name="ethiopian_fiscal_year" placeholder="e.g. EFY 2019"/>
+                </group>
+                <group invisible="not csv_file">
+                    <field name="csv_filename" invisible="1"/>
+                    <field name="csv_file" filename="csv_filename" readonly="1"/>
+                </group>
+                <footer>
+                    <button name="action_export_csv" string="Export MOR CSV" type="object" class="btn-primary"/>
+                    <button string="Close" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_asset_mor_wizard" model="ir.actions.act_window">
+        <field name="name">MOR Tax Depreciation Schedule</field>
+        <field name="res_model">et.asset.mor.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+
+    <menuitem
+        id="menu_et_asset_mor_wizard"
+        name="MOR Depreciation Schedule (CSV)"
+        parent="menu_et_assets_root"
+        action="action_et_asset_mor_wizard"
+        sequence="40"
+    />
+</odoo>
