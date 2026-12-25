@@ -133,3 +133,13 @@ class TestEtAssets(TransactionCase):
         self.assertEqual(first_line.move_id.state, 'posted')
         self.assertAlmostEqual(asset.accumulated_depreciation, 25000.0)
         self.assertAlmostEqual(asset.book_value, 75000.0)
+
+        asset_pdf = asset.action_print_asset()
+        self.assertEqual(asset_pdf['report_name'], 'l10n_et_assets.report_et_asset_template')
+
+        comp_pool = self.env['et.asset.pool'].create({
+            'name': 'Pool PDF Test',
+            'category_id': comp_cat.id,
+        })
+        pool_pdf = comp_pool.action_print_pool()
+        self.assertEqual(pool_pdf['report_name'], 'l10n_et_assets.report_et_asset_pool_template')
