@@ -6,7 +6,7 @@ This repository houses an 8-module suite of Ethiopian business modules complying
 
 ---
 
-## 📦 Active Modules (The 8-Module Ethiopian ERP Suite)
+## 📦 Active Modules (The 9-Module Ethiopian ERP Suite)
 
 | Module | Name | Purpose | Status |
 | :--- | :--- | :--- | :---: |
@@ -18,6 +18,7 @@ This repository houses an 8-module suite of Ethiopian business modules complying
 | **`l10n_et_inventory`** | Ethiopian Store Documents | Goods Receiving Note (GRN), Store Issue Voucher (SIV), Store Return Voucher (SRV), and bin card controls. | 🚀 Active |
 | **`l10n_et_purchase_tender`** | Ethiopian Procurement & Tenders | Purchase Requisitions (PRQ), Open/Restricted Tenders, Bid Bond/CPO & scoring, Bid Matrix PDF, and PO-to-GRN handoff. | 🚀 Active |
 | **`l10n_et_fleet`** | Ethiopian Fleet & Fuel | Bolo/Insurance tracking, Fuel Coupons (FUEL/YYYY/), Trip Logbook (TRIP/YYYY/), km/L efficiency, and QWeb PDFs. | 🚀 Active |
+| **`l10n_et_assets`** | Ethiopian Fixed Assets | Reg. 410/2017 depreciation (5% SL buildings, 20–30% DV pools), disposal gain/loss, `account.move` posting, Asset PDF & MOR CSV. | 🚀 Active |
 
 ---
 
@@ -62,13 +63,15 @@ See [docs/deployment_guide.md](docs/deployment_guide.md) for production setup an
 │   ├── l10n_et_hr_payroll/   # Payroll, PIT (0-35%) & 18% Pension
 │   ├── l10n_et_inventory/    # Store Issue & Goods Receiving (SIV / GRN)
 │   ├── l10n_et_purchase_tender/ # Procurement, Tenders, Bid Scoring & GRN Handoff
-│   └── l10n_et_fleet/           # Fleet, Fuel Coupons & Vehicle Trip Logbook
+│   ├── l10n_et_fleet/           # Fleet, Fuel Coupons & Vehicle Trip Logbook
+│   └── l10n_et_assets/          # Fixed Assets, Reg. 410/2017 Pools & MOR CSV
 ├── docs/
 │   ├── ethiopian_accounting_plan.md        # Phase 1 roadmap
 │   ├── ethiopian_accounting_phase2_plan.md # Phase 2 statutory reporting roadmap
 │   ├── ethiopian_payroll_plan.md           # Ethiopian Payroll roadmap
 │   ├── ethiopian_procurement_plan.md       # Ethiopian Procurement & Tender roadmap
-│   └── ethiopian_fleet_plan.md             # Ethiopian Fleet & Fuel roadmap
+│   ├── ethiopian_fleet_plan.md             # Ethiopian Fleet & Fuel roadmap
+│   ├── ethiopian_assets_plan.md            # Ethiopian Fixed Assets roadmap
 │   └── phase4_30day_plan.md                # Phase 4 30-day expansion roadmap
 ├── docker-compose.yml        # PostgreSQL 16 container setup
 ├── odoo.conf                 # Odoo server configuration
