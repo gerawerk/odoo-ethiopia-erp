@@ -16,6 +16,23 @@ class ProjectProject(models.Model):
     et_advance_guarantee_ref = fields.Char(string='Advance Payment Guarantee Ref.')
     et_advance_guarantee_expiry = fields.Date(string='Advance Guarantee Expiry')
     et_wht_rate = fields.Float(string='Construction WHT (%)', default=3.0)
+    et_boq_line_ids = fields.One2many('et.boq.line', 'project_id', string='Bill of Quantities (BoQ)')
+    et_boq_total_amount = fields.Monetary(
+        string='BoQ Total Value',
+        currency_field='currency_id',
+        compute='_compute_et_boq_totals',
+    )
+    et_boq_executed_amount = fields.Monetary(
+        string='Cumulative Executed Value',
+        currency_field='currency_id',
+        compute='_compute_et_boq_totals',
+    )
+
+    @api.depends('et_boq_line_ids.contract_amount', 'et_boq_line_ids.executed_amount')
+    def _compute_et_boq_totals(self):
+        for proj in self:
+            proj.et_boq_total_amount = round(sum(proj.et_boq_line_ids.mapped('contract_amount')), 2)
+            proj.et_boq_executed_amount = round(sum(proj.et_boq_line_ids.mapped('executed_amount')), 2)
 
     @api.constrains('et_retention_pct', 'et_retention_cap_pct', 'et_advance_pct', 'et_wht_rate')
     def _check_et_contract_percentages(self):
