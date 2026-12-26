@@ -20,8 +20,24 @@
                             <field name="et_advance_pct"/>
                             <field name="et_advance_guarantee_ref"/>
                             <field name="et_advance_guarantee_expiry"/>
+                            <field name="et_boq_total_amount"/>
+                            <field name="et_boq_executed_amount"/>
                         </group>
                     </group>
+                    <field name="et_boq_line_ids">
+                        <list editable="bottom">
+                            <field name="sequence"/>
+                            <field name="code"/>
+                            <field name="name"/>
+                            <field name="uom_id"/>
+                            <field name="contract_qty"/>
+                            <field name="unit_rate"/>
+                            <field name="contract_amount"/>
+                            <field name="executed_qty"/>
+                            <field name="executed_amount"/>
+                            <field name="completion_pct"/>
+                        </list>
+                    </field>
                 </page>
             </xpath>
         </field>
