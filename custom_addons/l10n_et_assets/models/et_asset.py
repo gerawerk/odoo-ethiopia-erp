@@ -77,6 +77,8 @@ class EtAsset(models.Model):
                 raise ValidationError(_('Business Use (%) must be between 0 and 100.'))
             if asset.acquisition_cost < 0 or asset.salvage_value < 0:
                 raise ValidationError(_('Asset cost and salvage value cannot be negative.'))
+            if asset.salvage_value > asset.acquisition_cost:
+                raise ValidationError(_('Salvage value cannot exceed original acquisition cost.'))
 
     @api.depends(
         'acquisition_cost',
