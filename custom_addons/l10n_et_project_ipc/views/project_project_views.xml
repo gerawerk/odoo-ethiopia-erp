@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="edit_project_et_construction" model="ir.ui.view">
+        <field name="name">project.project.form.et.construction</field>
+        <field name="model">project.project</field>
+        <field name="inherit_id" ref="project.edit_project"/>
+        <field name="arch" type="xml">
+            <xpath expr="//notebook" position="inside">
+                <page string="ET Construction &amp; IPC" name="et_construction_page">
+                    <group>
+                        <group string="Contract &amp; Retention">
+                            <field name="et_is_construction"/>
+                            <field name="et_contract_sum"/>
+                            <field name="et_retention_pct"/>
+                            <field name="et_retention_cap_pct"/>
+                            <field name="et_wht_rate"/>
+                        </group>
+                        <group string="Advance Payment &amp; Guarantee">
+                            <field name="et_advance_amount"/>
+                            <field name="et_advance_pct"/>
+                            <field name="et_advance_guarantee_ref"/>
+                            <field name="et_advance_guarantee_expiry"/>
+                        </group>
+                    </group>
+                </page>
+            </xpath>
+        </field>
+    </record>
+</odoo>
