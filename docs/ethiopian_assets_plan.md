@@ -14,5 +14,5 @@
 - **Day 1 (PR 1 & PR 2):** ✅ Plan, module scaffold, `et.asset.category` with Reg. 410/2017 seed data, `et.asset` register, depreciation schedule generation, and unit tests.
 - **Day 2:** ✅ Asset Pool (`et.asset.pool`) diminishing-balance calculation & asset disposal gain/loss.
 - **Day 3:** ✅ `account.move` automated depreciation journal posting & Accounting settings.
-- **Day 4:** Fixed Asset Register QWeb PDF & MOR Tax Depreciation Schedule CSV export.
-- **Day 5:** Final edge-case tests & `README.md` update.
+- **Day 4:** ✅ Fixed Asset Register QWeb PDF & MOR Tax Depreciation Schedule CSV export.
+- **Day 5:** ✅ Final edge-case tests & `README.md` update.
