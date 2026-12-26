@@ -27,3 +27,4 @@ sudo docker compose up -d
 6. `l10n_et_inventory` (GRN, SIV, SRV, Bin Card Ledger)
 7. `l10n_et_purchase_tender` (PRQ, Tenders, Bid Evaluation, PO -> GRN)
 8. `l10n_et_fleet` (Bolo/Insurance Compliance, Fuel Coupons, Trip Logbook)
+9. `l10n_et_assets` (Reg. 410/2017 Fixed Assets, Pools, Depreciation JEs & MOR CSV)
