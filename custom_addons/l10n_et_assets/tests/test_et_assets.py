@@ -163,3 +163,20 @@ class TestEtAssets(TransactionCase):
         csv_text = base64.b64decode(wiz.csv_file).decode('utf-8')
         self.assertIn('CSV Export Laptop', csv_text)
         self.assertIn('80000.00', csv_text)
+
+    def test_asset_edge_case_validations(self):
+        comp_cat = self.env.ref('l10n_et_assets.et_asset_cat_computers')
+        with self.assertRaises(ValidationError):
+            self.env['et.asset'].create({
+                'name': 'Excess Salvage Asset',
+                'category_id': comp_cat.id,
+                'acquisition_cost': 10000.0,
+                'salvage_value': 12000.0,
+            })
+        with self.assertRaises(ValidationError):
+            self.env['et.asset'].create({
+                'name': 'Invalid Business Pct Asset',
+                'category_id': comp_cat.id,
+                'acquisition_cost': 10000.0,
+                'business_use_pct': 150.0,
+            })
