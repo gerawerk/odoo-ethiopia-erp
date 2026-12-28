@@ -1,2 +1,4 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
 access_et_boq_line_user,et.boq.line.user,model_et_boq_line,project.group_project_user,1,1,1,1
+access_et_ipc_user,et.ipc.user,model_et_ipc,project.group_project_user,1,1,1,1
+access_et_ipc_line_user,et.ipc.line.user,model_et_ipc_line,project.group_project_user,1,1,1,1
