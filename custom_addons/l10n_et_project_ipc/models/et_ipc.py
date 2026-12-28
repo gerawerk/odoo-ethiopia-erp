@@ -47,6 +47,57 @@ class EtIpc(models.Model):
             ipc.previous_cumulative = prev
             ipc.current_gross = round(cum - prev, 2)
 
+    def action_load_boq(self):
+        for ipc in self:
+            if ipc.state != 'draft':
+                raise UserError(_('Can only load BoQ lines on a draft IPC.'))
+            prev_ipcs = self.search([
+                ('project_id', '=', ipc.project_id.id),
+                ('state', 'in', ('certified', 'approved')),
+                ('id', '!=', ipc.id),
+            ])
+            prev_qty_by_boq = {}
+            for prev_ipc in prev_ipcs:
+                for pl in prev_ipc.line_ids:
+                    prev_qty_by_boq[pl.boq_line_id.id] = max(
+                        prev_qty_by_boq.get(pl.boq_line_id.id, 0.0),
+                        pl.cumulative_qty,
+                    )
+            ipc.line_ids.unlink()
+            ipc.line_ids = [
+                (0, 0, {
+                    'boq_line_id': boq.id,
+                    'previous_qty': prev_qty_by_boq.get(boq.id, 0.0),
+                    'cumulative_qty': boq.executed_qty,
+                })
+                for boq in ipc.project_id.et_boq_line_ids
+            ]
+
+    def action_certify(self):
+        for ipc in self:
+            if ipc.state != 'draft':
+                raise UserError(_('Only draft IPCs can be certified.'))
+            if not ipc.line_ids:
+                raise UserError(_('Please load BoQ lines before certifying.'))
+            if ipc.name == 'Draft':
+                ipc.name = (
+                    self.env['ir.sequence'].next_by_code('l10n_et_project_ipc.seq_ipc')
+                    or f'IPC/{ipc.id:05d}'
+                )
+            ipc.write({'state': 'certified', 'certified_by_id': self.env.user.id})
+
+    def action_approve(self):
+        for ipc in self:
+            if ipc.state != 'certified':
+                raise UserError(_('Only engineer-certified IPCs can be approved.'))
+            ipc.write({'state': 'approved', 'approved_by_id': self.env.user.id})
+
+    def action_cancel(self):
+        self.write({'state': 'cancelled'})
+
+    def action_draft(self):
+        self.write({'state': 'draft'})
+
 
 class EtIpcLine(models.Model):
     _name = 'et.ipc.line'
