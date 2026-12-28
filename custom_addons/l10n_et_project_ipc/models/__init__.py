@@ -2,3 +2,4 @@
 
 from . import project_project
 from . import et_boq_line
+from . import et_ipc
