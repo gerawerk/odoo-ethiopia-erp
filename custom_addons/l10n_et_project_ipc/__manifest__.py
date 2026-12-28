@@ -25,6 +25,7 @@ Ethiopian Construction BoQ & Interim Payment Certificates (IPC)
         'data/ir_sequence_data.xml',
         'views/project_project_views.xml',
         'views/et_boq_views.xml',
+        'views/et_ipc_views.xml',
     ],
     'installable': True,
     'application': True,

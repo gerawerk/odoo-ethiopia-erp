@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_et_ipc_list" model="ir.ui.view">
+        <field name="name">et.ipc.list</field>
+        <field name="model">et.ipc</field>
+        <field name="arch" type="xml">
+            <list string="Interim Payment Certificates (IPC)">
+                <field name="name"/>
+                <field name="project_id"/>
+                <field name="partner_id"/>
+                <field name="date"/>
+                <field name="cumulative_gross"/>
+                <field name="previous_cumulative"/>
+                <field name="current_gross"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_et_ipc_form" model="ir.ui.view">
+        <field name="name">et.ipc.form</field>
+        <field name="model">et.ipc</field>
+        <field name="arch" type="xml">
+            <form string="Ethiopian Interim Payment Certificate">
+                <header>
+                    <button name="action_load_boq" string="Load BoQ Progress" type="object" class="btn-secondary" invisible="state != 'draft'"/>
+                    <button name="action_certify" string="Engineer Certify" type="object" class="btn-primary" invisible="state != 'draft'"/>
+                    <button name="action_approve" string="Approve IPC" type="object" class="btn-success" invisible="state != 'certified'"/>
+                    <button name="action_cancel" string="Cancel" type="object" class="btn-secondary" invisible="state not in ('draft', 'certified')"/>
+                    <button name="action_draft" string="Reset to Draft" type="object" invisible="state != 'cancelled'"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,certified,approved"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name" readonly="1"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="project_id" readonly="state != 'draft'"/>
+                            <field name="partner_id" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                        <group>
+                            <field name="date" readonly="state != 'draft'"/>
+                            <field name="ethiopian_date" readonly="state != 'draft'"/>
+                            <field name="period_from" readonly="state != 'draft'"/>
+                            <field name="period_to" readonly="state != 'draft'"/>
+                        </group>
+                    </group>
+                    <group string="Gross Valuation Summary">
+                        <group>
+                            <field name="cumulative_gross"/>
+                            <field name="previous_cumulative"/>
+                        </group>
+                        <group>
+                            <field name="current_gross"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="BoQ Valuation Lines">
+                            <field name="line_ids" readonly="state != 'draft'">
+                                <list editable="bottom">
+                                    <field name="boq_line_id"/>
+                                    <field name="unit_rate"/>
+                                    <field name="previous_qty"/>
+                                    <field name="cumulative_qty"/>
+                                    <field name="current_qty"/>
+                                    <field name="previous_amount"/>
+                                    <field name="cumulative_amount"/>
+                                    <field name="current_amount"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="Signatories">
+                            <group>
+                                <field name="certified_by_id"/>
+                                <field name="approved_by_id"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_et_ipc" model="ir.actions.act_window">
+        <field name="name">Interim Payment Certificates (IPC)</field>
+        <field name="res_model">et.ipc</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_ipc" name="Payment Certificates (IPC)" parent="menu_et_construction_root" action="action_et_ipc" sequence="20"/>
+</odoo>
