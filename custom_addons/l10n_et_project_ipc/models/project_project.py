@@ -27,12 +27,37 @@ class ProjectProject(models.Model):
         currency_field='currency_id',
         compute='_compute_et_boq_totals',
     )
+    et_ipc_ids = fields.One2many('et.ipc', 'project_id', string='Payment Certificates')
+    et_ipc_count = fields.Integer(string='IPCs', compute='_compute_et_ipc_totals')
+    et_total_certified_gross = fields.Monetary(
+        string='Total Certified Gross',
+        currency_field='currency_id',
+        compute='_compute_et_ipc_totals',
+    )
 
     @api.depends('et_boq_line_ids.contract_amount', 'et_boq_line_ids.executed_amount')
     def _compute_et_boq_totals(self):
         for proj in self:
             proj.et_boq_total_amount = round(sum(proj.et_boq_line_ids.mapped('contract_amount')), 2)
             proj.et_boq_executed_amount = round(sum(proj.et_boq_line_ids.mapped('executed_amount')), 2)
+
+    @api.depends('et_ipc_ids.current_gross', 'et_ipc_ids.state')
+    def _compute_et_ipc_totals(self):
+        for proj in self:
+            certified = proj.et_ipc_ids.filtered(lambda i: i.state in ('certified', 'approved'))
+            proj.et_ipc_count = len(certified)
+            proj.et_total_certified_gross = round(sum(certified.mapped('current_gross')), 2)
+
+    def action_view_et_ipcs(self):
+        self.ensure_one()
+        return {
+            'name': _('Interim Payment Certificates'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'et.ipc',
+            'view_mode': 'list,form',
+            'domain': [('project_id', '=', self.id)],
+            'context': {'default_project_id': self.id},
+        }
 
     @api.constrains('et_retention_pct', 'et_retention_cap_pct', 'et_advance_pct', 'et_wht_rate')
     def _check_et_contract_percentages(self):
