@@ -22,6 +22,7 @@
                             <field name="et_advance_guarantee_expiry"/>
                             <field name="et_boq_total_amount"/>
                             <field name="et_boq_executed_amount"/>
+                            <field name="et_total_certified_gross"/>
                         </group>
                     </group>
                     <field name="et_boq_line_ids">
