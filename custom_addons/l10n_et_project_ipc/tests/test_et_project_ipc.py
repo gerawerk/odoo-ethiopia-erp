@@ -106,3 +106,48 @@ class TestEtProjectIpc(TransactionCase):
         ipc2.action_load_boq()
         self.assertAlmostEqual(ipc2.retention_deduction, 10000.0)
         self.assertAlmostEqual(ipc2.advance_recovery, 20000.0)
+
+    def test_ipc_vat_wht_and_net_payable_with_and_without_tin(self):
+        vendor_tin = self.env['res.partner'].create({
+            'name': 'Sunshine Construction PLC',
+            'tin_number': '0011223344',
+            'is_vat_registered': True,
+        })
+        vendor_no_tin = self.env['res.partner'].create({
+            'name': 'Unregistered Subcontractor',
+            'is_vat_registered': False,
+        })
+        project = self.env['project.project'].create({
+            'name': 'Mekelle Water Project',
+            'et_is_construction': True,
+            'et_contract_sum': 1000000.0,
+            'et_retention_pct': 5.0,
+            'et_retention_cap_pct': 5.0,
+            'et_advance_pct': 20.0,
+            'et_advance_amount': 200000.0,
+            'et_wht_rate': 3.0,
+            'et_boq_line_ids': [
+                (0, 0, {
+                    'code': 'W.1',
+                    'name': 'Pipeline Trenching',
+                    'contract_qty': 100.0,
+                    'unit_rate': 1000.0,
+                    'executed_qty': 100.0,  # 100,000 gross
+                }),
+            ],
+        })
+
+        # Valid TIN + VAT: 100k - 5k ret - 20k adv = 75k base; +15% VAT (11,250) - 3% WHT (2,250) = 84,000
+        ipc_valid = self.env['et.ipc'].create({'project_id': project.id, 'partner_id': vendor_tin.id})
+        ipc_valid.action_load_boq()
+        self.assertAlmostEqual(ipc_valid.net_before_tax, 75000.0)
+        self.assertAlmostEqual(ipc_valid.vat_amount, 11250.0)
+        self.assertAlmostEqual(ipc_valid.wht_amount, 2250.0)
+        self.assertAlmostEqual(ipc_valid.net_payable, 84000.0)
+
+        # No TIN & no VAT: 75k base; 0 VAT - 30% punitive WHT (22,500) = 52,500
+        ipc_no_tin = self.env['et.ipc'].create({'project_id': project.id, 'partner_id': vendor_no_tin.id})
+        ipc_no_tin.action_load_boq()
+        self.assertAlmostEqual(ipc_no_tin.vat_amount, 0.0)
+        self.assertAlmostEqual(ipc_no_tin.wht_amount, 22500.0)
+        self.assertAlmostEqual(ipc_no_tin.net_payable, 52500.0)
