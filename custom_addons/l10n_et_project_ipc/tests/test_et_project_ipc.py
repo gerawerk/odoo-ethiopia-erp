@@ -73,3 +73,36 @@ class TestEtProjectIpc(TransactionCase):
 
         self.assertEqual(project.et_ipc_count, 2)
         self.assertAlmostEqual(project.et_total_certified_gross, 150000.0)
+
+    def test_retention_ceiling_and_advance_recovery_amortization(self):
+        project = self.env['project.project'].create({
+            'name': 'Hawassa Industrial Shed',
+            'et_is_construction': True,
+            'et_contract_sum': 1000000.0,
+            'et_retention_pct': 10.0,
+            'et_retention_cap_pct': 5.0,  # Max retention = 50,000
+            'et_advance_pct': 20.0,
+            'et_advance_amount': 100000.0,  # Max advance = 100,000
+            'et_boq_line_ids': [
+                (0, 0, {
+                    'code': 'S.1',
+                    'name': 'Steel Structure',
+                    'contract_qty': 100.0,
+                    'unit_rate': 10000.0,
+                    'executed_qty': 40.0,  # 400,000 gross
+                }),
+            ],
+        })
+        ipc1 = self.env['et.ipc'].create({'project_id': project.id})
+        ipc1.action_load_boq()
+        # 10% of 400,000 = 40,000 (under 50,000 cap); 20% of 400,000 = 80,000 (under 100,000 advance)
+        self.assertAlmostEqual(ipc1.retention_deduction, 40000.0)
+        self.assertAlmostEqual(ipc1.advance_recovery, 80000.0)
+        ipc1.action_certify()
+
+        # Next 400,000 -> retention capped at remaining 10,000; advance capped at remaining 20,000
+        project.et_boq_line_ids[0].executed_qty = 80.0
+        ipc2 = self.env['et.ipc'].create({'project_id': project.id})
+        ipc2.action_load_boq()
+        self.assertAlmostEqual(ipc2.retention_deduction, 10000.0)
+        self.assertAlmostEqual(ipc2.advance_recovery, 20000.0)
