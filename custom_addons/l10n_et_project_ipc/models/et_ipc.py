@@ -33,6 +33,26 @@ class EtIpc(models.Model):
         compute='_compute_deductions',
         store=True,
     )
+    net_before_tax = fields.Monetary(
+        string='Net Before Tax',
+        compute='_compute_taxes_and_net',
+        store=True,
+    )
+    vat_amount = fields.Monetary(
+        string='VAT (15%)',
+        compute='_compute_taxes_and_net',
+        store=True,
+    )
+    wht_amount = fields.Monetary(
+        string='Withholding Tax (WHT)',
+        compute='_compute_taxes_and_net',
+        store=True,
+    )
+    net_payable = fields.Monetary(
+        string='Net Payment Certified',
+        compute='_compute_taxes_and_net',
+        store=True,
+    )
 
     certified_by_id = fields.Many2one('res.users', string='Certified By (Engineer)', readonly=True)
     approved_by_id = fields.Many2one('res.users', string='Approved By', readonly=True)
@@ -89,6 +109,29 @@ class EtIpc(models.Model):
             else:
                 adv = 0.0
             ipc.advance_recovery = adv
+
+    @api.depends(
+        'current_gross',
+        'retention_deduction',
+        'advance_recovery',
+        'project_id.et_wht_rate',
+        'partner_id.tin_number',
+        'partner_id.is_vat_registered',
+    )
+    def _compute_taxes_and_net(self):
+        for ipc in self:
+            net_base = max(0.0, round(ipc.current_gross - ipc.retention_deduction - ipc.advance_recovery, 2))
+            vat = round(net_base * 0.15, 2) if (not ipc.partner_id or ipc.partner_id.is_vat_registered) else 0.0
+            # Punitive 30% WHT if partner is set without a 10-digit Ethiopian TIN
+            if ipc.partner_id and not ipc.partner_id.tin_number:
+                wht_rate = 30.0
+            else:
+                wht_rate = ipc.project_id.et_wht_rate or 0.0
+            wht = round(net_base * (wht_rate / 100.0), 2)
+            ipc.net_before_tax = net_base
+            ipc.vat_amount = vat
+            ipc.wht_amount = wht
+            ipc.net_payable = round(net_base + vat - wht, 2)
 
     def action_load_boq(self):
         for ipc in self:
