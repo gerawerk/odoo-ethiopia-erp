@@ -12,6 +12,6 @@
 ## 2. Milestones (Days 6–10)
 - **Day 6 (PR 1 & PR 2):** ✅ Plan, scaffold, `project.project` construction contract fields, and `et.boq.line` (Bill of Quantities).
 - **Day 7:** ✅ `et.ipc` (Interim Payment Certificate) & progress completion engine.
-- **Day 8:** Retention ceiling, Advance Payment Guarantee & recovery, and VAT/WHT calculation.
+- **Day 8:** ✅ Retention ceiling, Advance Payment Guarantee & recovery, and VAT/WHT calculation.
 - **Day 9:** IPC Certificate QWeb PDF & `account.move` billing handoff.
 - **Day 10:** Edge-case tests, scripts, and `README.md` update.

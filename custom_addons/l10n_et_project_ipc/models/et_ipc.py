@@ -23,6 +23,36 @@ class EtIpc(models.Model):
     cumulative_gross = fields.Monetary(string='Cumulative Executed', compute='_compute_valuation', store=True)
     previous_cumulative = fields.Monetary(string='Previous Certified', compute='_compute_valuation', store=True)
     current_gross = fields.Monetary(string='Current Gross Valuation', compute='_compute_valuation', store=True)
+    retention_deduction = fields.Monetary(
+        string='Retention Deduction',
+        compute='_compute_deductions',
+        store=True,
+    )
+    advance_recovery = fields.Monetary(
+        string='Advance Payment Recovery',
+        compute='_compute_deductions',
+        store=True,
+    )
+    net_before_tax = fields.Monetary(
+        string='Net Before Tax',
+        compute='_compute_taxes_and_net',
+        store=True,
+    )
+    vat_amount = fields.Monetary(
+        string='VAT (15%)',
+        compute='_compute_taxes_and_net',
+        store=True,
+    )
+    wht_amount = fields.Monetary(
+        string='Withholding Tax (WHT)',
+        compute='_compute_taxes_and_net',
+        store=True,
+    )
+    net_payable = fields.Monetary(
+        string='Net Payment Certified',
+        compute='_compute_taxes_and_net',
+        store=True,
+    )
 
     certified_by_id = fields.Many2one('res.users', string='Certified By (Engineer)', readonly=True)
     approved_by_id = fields.Many2one('res.users', string='Approved By', readonly=True)
@@ -46,6 +76,62 @@ class EtIpc(models.Model):
             ipc.cumulative_gross = cum
             ipc.previous_cumulative = prev
             ipc.current_gross = round(cum - prev, 2)
+
+    @api.depends(
+        'current_gross',
+        'project_id.et_contract_sum',
+        'project_id.et_retention_pct',
+        'project_id.et_retention_cap_pct',
+        'project_id.et_advance_pct',
+        'project_id.et_advance_amount',
+    )
+    def _compute_deductions(self):
+        for ipc in self:
+            proj = ipc.project_id
+            gross = max(0.0, ipc.current_gross)
+            prior_ipcs = self.search([
+                ('project_id', '=', proj.id),
+                ('state', 'in', ('certified', 'approved')),
+                ('id', '!=', ipc.id),
+            ])
+
+            ret = round(gross * (proj.et_retention_pct / 100.0), 2)
+            if proj.et_contract_sum > 0 and proj.et_retention_cap_pct > 0:
+                cap = round(proj.et_contract_sum * (proj.et_retention_cap_pct / 100.0), 2)
+                prior_ret = sum(prior_ipcs.mapped('retention_deduction'))
+                ret = min(ret, max(0.0, round(cap - prior_ret, 2)))
+            ipc.retention_deduction = ret
+
+            adv = round(gross * (proj.et_advance_pct / 100.0), 2)
+            if proj.et_advance_amount > 0:
+                prior_adv = sum(prior_ipcs.mapped('advance_recovery'))
+                adv = min(adv, max(0.0, round(proj.et_advance_amount - prior_adv, 2)))
+            else:
+                adv = 0.0
+            ipc.advance_recovery = adv
+
+    @api.depends(
+        'current_gross',
+        'retention_deduction',
+        'advance_recovery',
+        'project_id.et_wht_rate',
+        'partner_id.tin_number',
+        'partner_id.is_vat_registered',
+    )
+    def _compute_taxes_and_net(self):
+        for ipc in self:
+            net_base = max(0.0, round(ipc.current_gross - ipc.retention_deduction - ipc.advance_recovery, 2))
+            vat = round(net_base * 0.15, 2) if (not ipc.partner_id or ipc.partner_id.is_vat_registered) else 0.0
+            # Punitive 30% WHT if partner is set without a 10-digit Ethiopian TIN
+            if ipc.partner_id and not ipc.partner_id.tin_number:
+                wht_rate = 30.0
+            else:
+                wht_rate = ipc.project_id.et_wht_rate or 0.0
+            wht = round(net_base * (wht_rate / 100.0), 2)
+            ipc.net_before_tax = net_base
+            ipc.vat_amount = vat
+            ipc.wht_amount = wht
+            ipc.net_payable = round(net_base + vat - wht, 2)
 
     def action_load_boq(self):
         for ipc in self:

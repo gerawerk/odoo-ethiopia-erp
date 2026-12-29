@@ -12,6 +12,7 @@
                 <field name="cumulative_gross"/>
                 <field name="previous_cumulative"/>
                 <field name="current_gross"/>
+                <field name="net_payable"/>
                 <field name="state" widget="badge"/>
             </list>
         </field>
@@ -54,6 +55,12 @@
                         </group>
                         <group>
                             <field name="current_gross"/>
+                            <field name="retention_deduction"/>
+                            <field name="advance_recovery"/>
+                            <field name="net_before_tax"/>
+                            <field name="vat_amount"/>
+                            <field name="wht_amount"/>
+                            <field name="net_payable"/>
                         </group>
                     </group>
                     <notebook>
