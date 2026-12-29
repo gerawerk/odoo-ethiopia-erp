@@ -54,6 +54,8 @@
                         </group>
                         <group>
                             <field name="current_gross"/>
+                            <field name="retention_deduction"/>
+                            <field name="advance_recovery"/>
                         </group>
                     </group>
                     <notebook>
