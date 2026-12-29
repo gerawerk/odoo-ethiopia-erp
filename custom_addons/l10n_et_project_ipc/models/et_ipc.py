@@ -28,6 +28,11 @@ class EtIpc(models.Model):
         compute='_compute_deductions',
         store=True,
     )
+    advance_recovery = fields.Monetary(
+        string='Advance Payment Recovery',
+        compute='_compute_deductions',
+        store=True,
+    )
 
     certified_by_id = fields.Many2one('res.users', string='Certified By (Engineer)', readonly=True)
     approved_by_id = fields.Many2one('res.users', string='Approved By', readonly=True)
@@ -57,23 +62,33 @@ class EtIpc(models.Model):
         'project_id.et_contract_sum',
         'project_id.et_retention_pct',
         'project_id.et_retention_cap_pct',
+        'project_id.et_advance_pct',
+        'project_id.et_advance_amount',
     )
     def _compute_deductions(self):
         for ipc in self:
             proj = ipc.project_id
             gross = max(0.0, ipc.current_gross)
+            prior_ipcs = self.search([
+                ('project_id', '=', proj.id),
+                ('state', 'in', ('certified', 'approved')),
+                ('id', '!=', ipc.id),
+            ])
+
             ret = round(gross * (proj.et_retention_pct / 100.0), 2)
             if proj.et_contract_sum > 0 and proj.et_retention_cap_pct > 0:
                 cap = round(proj.et_contract_sum * (proj.et_retention_cap_pct / 100.0), 2)
-                prior_ret = sum(
-                    self.search([
-                        ('project_id', '=', proj.id),
-                        ('state', 'in', ('certified', 'approved')),
-                        ('id', '!=', ipc.id),
-                    ]).mapped('retention_deduction')
-                )
+                prior_ret = sum(prior_ipcs.mapped('retention_deduction'))
                 ret = min(ret, max(0.0, round(cap - prior_ret, 2)))
             ipc.retention_deduction = ret
+
+            adv = round(gross * (proj.et_advance_pct / 100.0), 2)
+            if proj.et_advance_amount > 0:
+                prior_adv = sum(prior_ipcs.mapped('advance_recovery'))
+                adv = min(adv, max(0.0, round(proj.et_advance_amount - prior_adv, 2)))
+            else:
+                adv = 0.0
+            ipc.advance_recovery = adv
 
     def action_load_boq(self):
         for ipc in self:
