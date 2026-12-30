@@ -151,3 +151,6 @@ class TestEtProjectIpc(TransactionCase):
         self.assertAlmostEqual(ipc_no_tin.vat_amount, 0.0)
         self.assertAlmostEqual(ipc_no_tin.wht_amount, 22500.0)
         self.assertAlmostEqual(ipc_no_tin.net_payable, 52500.0)
+
+        pdf_action = ipc_valid.action_print_ipc()
+        self.assertEqual(pdf_action['report_name'], 'l10n_et_project_ipc.report_et_ipc_template')
