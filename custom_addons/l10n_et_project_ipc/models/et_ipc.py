@@ -56,6 +56,7 @@ class EtIpc(models.Model):
 
     certified_by_id = fields.Many2one('res.users', string='Certified By (Engineer)', readonly=True)
     approved_by_id = fields.Many2one('res.users', string='Approved By', readonly=True)
+    move_id = fields.Many2one('account.move', string='Vendor Bill / Invoice', readonly=True, copy=False)
     state = fields.Selection(
         [
             ('draft', 'Draft'),
@@ -187,6 +188,44 @@ class EtIpc(models.Model):
     def action_print_ipc(self):
         self.ensure_one()
         return self.env.ref('l10n_et_project_ipc.action_report_et_ipc').report_action(self)
+
+    def action_create_bill(self):
+        self.ensure_one()
+        if self.state != 'approved':
+            raise UserError(_('IPC must be approved before creating a Vendor Bill.'))
+        if not self.partner_id:
+            raise UserError(_('Please select a Contractor / Partner before creating a Vendor Bill.'))
+        if self.move_id:
+            bill = self.move_id
+        else:
+            journal = self.env['account.journal'].search([
+                ('company_id', '=', self.company_id.id),
+                ('type', '=', 'purchase'),
+            ], limit=1)
+            if not journal:
+                raise UserError(_('Please configure a Purchase Journal for this company.'))
+            bill = self.env['account.move'].create({
+                'move_type': 'in_invoice',
+                'partner_id': self.partner_id.id,
+                'company_id': self.company_id.id,
+                'journal_id': journal.id,
+                'invoice_date': self.date,
+                'ref': self.name,
+                'invoice_line_ids': [(0, 0, {
+                    'name': f'{self.name} - {self.project_id.name} (Net Certified Before Tax)',
+                    'quantity': 1.0,
+                    'price_unit': self.net_before_tax,
+                })],
+            })
+            self.move_id = bill
+        return {
+            'name': _('IPC Vendor Bill'),
+            'type': 'ir.actions.act_window',
+            'res_model': 'account.move',
+            'view_mode': 'form',
+            'res_id': bill.id,
+            'target': 'current',
+        }
 
 
 class EtIpcLine(models.Model):
