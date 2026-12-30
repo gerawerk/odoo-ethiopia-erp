@@ -151,3 +151,15 @@ class TestEtProjectIpc(TransactionCase):
         self.assertAlmostEqual(ipc_no_tin.vat_amount, 0.0)
         self.assertAlmostEqual(ipc_no_tin.wht_amount, 22500.0)
         self.assertAlmostEqual(ipc_no_tin.net_payable, 52500.0)
+
+        pdf_action = ipc_valid.action_print_ipc()
+        self.assertEqual(pdf_action['report_name'], 'l10n_et_project_ipc.report_et_ipc_template')
+
+        ipc_valid.action_certify()
+        ipc_valid.action_approve()
+        bill_action = ipc_valid.action_create_bill()
+        bill = self.env['account.move'].browse(bill_action['res_id'])
+        self.assertEqual(bill.move_type, 'in_invoice')
+        self.assertEqual(bill.partner_id, vendor_tin)
+        self.assertAlmostEqual(bill.amount_untaxed, 75000.0)
+        self.assertEqual(ipc_valid.move_id, bill)
