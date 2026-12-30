@@ -184,6 +184,10 @@ class EtIpc(models.Model):
     def action_draft(self):
         self.write({'state': 'draft'})
 
+    def action_print_ipc(self):
+        self.ensure_one()
+        return self.env.ref('l10n_et_project_ipc.action_report_et_ipc').report_action(self)
+
 
 class EtIpcLine(models.Model):
     _name = 'et.ipc.line'
