@@ -19,7 +19,9 @@
                         <div class="row mb-3">
                             <div class="col-6">
                                 <strong>Project:</strong> <span t-field="doc.project_id.name"/><br/>
+                                <strong>Contract Sum:</strong> <span t-field="doc.project_id.et_contract_sum"/><br/>
                                 <strong>Contractor / Client:</strong> <span t-field="doc.partner_id.name"/>
+                                <t t-if="doc.partner_id.tin_number"> (TIN: <span t-field="doc.partner_id.tin_number"/>)</t>
                             </div>
                             <div class="col-6">
                                 <strong>Certificate Date (GC):</strong> <span t-field="doc.date"/><br/>
