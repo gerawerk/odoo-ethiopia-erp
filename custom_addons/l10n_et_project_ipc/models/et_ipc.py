@@ -1,7 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
 from odoo import api, fields, models, _
-from odoo.exceptions import UserError
+from odoo.exceptions import UserError, ValidationError
 
 
 class EtIpc(models.Model):
@@ -243,6 +243,14 @@ class EtIpcLine(models.Model):
     previous_amount = fields.Monetary(string='Previous Amount', compute='_compute_amounts', store=True)
     cumulative_amount = fields.Monetary(string='Cumulative Amount', compute='_compute_amounts', store=True)
     current_amount = fields.Monetary(string='Current Period Amount', compute='_compute_amounts', store=True)
+
+    @api.constrains('previous_qty', 'cumulative_qty')
+    def _check_quantities(self):
+        for line in self:
+            if line.previous_qty < 0 or line.cumulative_qty < 0:
+                raise ValidationError(_('IPC quantities cannot be negative.'))
+            if line.cumulative_qty < line.previous_qty:
+                raise ValidationError(_('Cumulative quantity cannot be less than previous certified quantity.'))
 
     @api.depends('previous_qty', 'cumulative_qty', 'unit_rate')
     def _compute_amounts(self):
