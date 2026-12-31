@@ -1,6 +1,6 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo.exceptions import ValidationError
+from odoo.exceptions import UserError, ValidationError
 from odoo.tests.common import TransactionCase
 
 
@@ -163,3 +163,26 @@ class TestEtProjectIpc(TransactionCase):
         self.assertEqual(bill.partner_id, vendor_tin)
         self.assertAlmostEqual(bill.amount_untaxed, 75000.0)
         self.assertEqual(ipc_valid.move_id, bill)
+
+    def test_ipc_edge_case_guards(self):
+        project = self.env['project.project'].create({
+            'name': 'Edge Case Bridge',
+            'et_boq_line_ids': [(0, 0, {
+                'code': 'E.1',
+                'name': 'Piling',
+                'contract_qty': 10.0,
+                'unit_rate': 1000.0,
+                'executed_qty': 5.0,
+            })],
+        })
+        ipc = self.env['et.ipc'].create({'project_id': project.id})
+        with self.assertRaises(UserError):
+            ipc.action_create_bill()
+
+        with self.assertRaises(ValidationError):
+            self.env['et.ipc.line'].create({
+                'ipc_id': ipc.id,
+                'boq_line_id': project.et_boq_line_ids[0].id,
+                'previous_qty': 5.0,
+                'cumulative_qty': 3.0,
+            })
