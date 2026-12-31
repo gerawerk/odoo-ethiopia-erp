@@ -28,3 +28,4 @@ sudo docker compose up -d
 7. `l10n_et_purchase_tender` (PRQ, Tenders, Bid Evaluation, PO -> GRN)
 8. `l10n_et_fleet` (Bolo/Insurance Compliance, Fuel Coupons, Trip Logbook)
 9. `l10n_et_assets` (Reg. 410/2017 Fixed Assets, Pools, Depreciation JEs & MOR CSV)
+10. `l10n_et_project_ipc` (Construction BoQ, IPC, Retention, Advance Recovery, VAT/WHT & Vendor Bill)
