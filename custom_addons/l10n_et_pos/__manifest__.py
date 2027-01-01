@@ -23,6 +23,7 @@ Ethiopian POS Fiscal Receipt & ESRM Compliance (Reg. No. 139/2007)
         'security/ir.model.access.csv',
         'security/ir_rule.xml',
         'data/ir_sequence_data.xml',
+        'views/pos_config_views.xml',
     ],
     'installable': True,
     'application': True,
