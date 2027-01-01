@@ -20,4 +20,7 @@
             </xpath>
         </field>
     </record>
+
+    <menuitem id="menu_et_pos_root" name="ET POS Fiscal" sequence="93"/>
+    <menuitem id="menu_et_pos_config" name="ESRM Terminals" parent="menu_et_pos_root" action="point_of_sale.action_pos_config_kanban" sequence="10"/>
 </odoo>
