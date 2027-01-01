@@ -1,6 +1,7 @@
 # Part of Odoo. See LICENSE file for full copyright and licensing details.
 
-from odoo import fields, models
+from odoo import api, fields, models, _
+from odoo.exceptions import ValidationError
 
 
 class PosConfig(models.Model):
@@ -21,3 +22,15 @@ class PosConfig(models.Model):
         string='FS Number Sequence',
         help='Optional dedicated sequential FS No. sequence for this POS terminal.',
     )
+
+    @api.constrains('et_esrm_enabled', 'et_mrc_code')
+    def _check_et_mrc_code(self):
+        for cfg in self:
+            if cfg.et_mrc_code and len(cfg.et_mrc_code.strip()) < 4:
+                raise ValidationError(_('MRC (Machine Registration Code) must be at least 4 characters.'))
+
+    def _next_et_fs_number(self):
+        self.ensure_one()
+        if self.et_fs_sequence_id:
+            return self.et_fs_sequence_id.next_by_id()
+        return self.env['ir.sequence'].next_by_code('l10n_et_pos.seq_fs') or 'FS-00000001'
