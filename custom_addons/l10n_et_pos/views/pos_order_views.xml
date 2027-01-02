@@ -21,4 +21,12 @@
             </xpath>
         </field>
     </record>
+
+    <record id="action_et_pos_orders" model="ir.actions.act_window">
+        <field name="name">Fiscal POS Orders</field>
+        <field name="res_model">pos.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_pos_orders" name="Fiscal Orders" parent="menu_et_pos_root" action="action_et_pos_orders" sequence="20"/>
 </odoo>
