@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_pos_pos_form_et_pos" model="ir.ui.view">
+        <field name="name">pos.order.form.et.pos</field>
+        <field name="model">pos.order</field>
+        <field name="inherit_id" ref="point_of_sale.view_pos_pos_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//sheet//group" position="after">
+                <group string="Ethiopian Fiscal Receipt (ESRM / Reg. 139/2007)">
+                    <group>
+                        <field name="et_fs_number"/>
+                        <field name="et_mrc_code"/>
+                        <field name="et_buyer_tin"/>
+                    </group>
+                    <group>
+                        <field name="et_taxable_amount"/>
+                        <field name="et_exempt_amount"/>
+                        <field name="et_vat_amount"/>
+                    </group>
+                </group>
+            </xpath>
+        </field>
+    </record>
+
+    <record id="action_et_pos_orders" model="ir.actions.act_window">
+        <field name="name">Fiscal POS Orders</field>
+        <field name="res_model">pos.order</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <menuitem id="menu_et_pos_orders" name="Fiscal Orders" parent="menu_et_pos_root" action="action_et_pos_orders" sequence="20"/>
+</odoo>

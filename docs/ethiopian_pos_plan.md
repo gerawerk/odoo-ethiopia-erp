@@ -10,8 +10,8 @@
 6. **Taxable (15% VAT) vs. Non-Taxable / Exempt Breakdown** & Grand Total
 
 ## 2. Milestones (Days 11–15)
-- **Day 11 (PR 1 & PR 2):** Plan, scaffold, `FS No.` / `Z-Report` sequences, `pos.config` ESRM/MRC fields, views, and config tests.
-- **Day 12:** `pos.order` customer TIN, `fs_number`, VAT vs Exempt breakdown, and auto FS numbering on validation.
+- **Day 11 (PR 1 & PR 2):** ✅ Plan, scaffold, `FS No.` / `Z-Report` sequences, `pos.config` ESRM/MRC fields, views, and config tests.
+- **Day 12:** ✅ `pos.order` customer TIN, `fs_number`, VAT vs Exempt breakdown, and auto FS numbering on validation.
 - **Day 13:** Ethiopian Fiscal Receipt QWeb PDF (`report_et_pos_receipt`).
 - **Day 14:** Daily **Z-Report** summary (`et.pos.z.report`) & MOR POS Sales CSV export.
 - **Day 15:** Edge-case tests, scripts, and `README.md` update.
