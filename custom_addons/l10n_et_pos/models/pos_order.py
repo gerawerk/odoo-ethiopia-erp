@@ -64,6 +64,14 @@ class PosOrder(models.Model):
         self.action_assign_et_fs_number()
         return res
 
+    @api.constrains('et_buyer_tin')
+    def _check_et_buyer_tin(self):
+        for order in self:
+            if order.et_buyer_tin:
+                tin = order.et_buyer_tin.strip()
+                if len(tin) != 10 or not tin.isdigit():
+                    raise ValidationError(_('Buyer TIN must be strictly 10 numeric digits.'))
+
     @api.depends('partner_id', 'partner_id.tin_number')
     def _compute_et_buyer_tin(self):
         for order in self:
