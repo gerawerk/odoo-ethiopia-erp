@@ -54,6 +54,16 @@ class PosOrder(models.Model):
             order.et_exempt_amount = round(exempt, 2)
             order.et_vat_amount = round(vat, 2)
 
+    def action_assign_et_fs_number(self):
+        for order in self:
+            if order.config_id.et_esrm_enabled and not order.et_fs_number:
+                order.et_fs_number = order.config_id._next_et_fs_number()
+
+    def action_pos_order_paid(self):
+        res = super().action_pos_order_paid()
+        self.action_assign_et_fs_number()
+        return res
+
     @api.depends('partner_id', 'partner_id.tin_number')
     def _compute_et_buyer_tin(self):
         for order in self:
